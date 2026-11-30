@@ -255,7 +255,14 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
           e.preventDefault();
           setQuery(draft);
         }}
-        className="mt-3 flex gap-2"
+        // Stacked on a phone, side by side from 640px.
+        //
+        // "Find a recipe" is a clearer label than "Find" and it costs 136px.
+        // Beside the field at 390 that left the input about 190px, which
+        // clipped the placeholder mid-word -- and the placeholder is how
+        // anyone learns what this box accepts. Full width each, one above the
+        // other, keeps the label and gives the example back.
+        className="mt-3 flex flex-col gap-2 sm:flex-row"
       >
         <input
           id="q"
@@ -276,8 +283,9 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
         <button
           type="submit"
           disabled={draft.trim() === ""}
-          className="flex-none rounded-2xl bg-clay-deep px-6 font-semibold text-paper
-                     whitespace-nowrap transition hover:brightness-90 disabled:opacity-40"
+          className="flex-none rounded-2xl bg-clay-deep px-6 py-4 font-semibold text-paper
+                     whitespace-nowrap transition hover:brightness-90 disabled:opacity-40
+                     sm:py-0"
         >
           Find a recipe
         </button>
