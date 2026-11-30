@@ -6,6 +6,8 @@ import { refusesOptimiser } from "@/lib/image-hosts";
 import type { ScoredRecipe } from "@/lib/recipes";
 import { RecipeDetail } from "./RecipeDetail";
 import { RecipeActions } from "./RecipeActions";
+import { BakedIt } from "./BakedIt";
+import { useFeedback } from "@/lib/feedback-store";
 
 export interface SavedItem {
   /** The row in saved_recipes, not the recipe. */
@@ -32,6 +34,8 @@ export function SavedGrid({
   all: ScoredRecipe[];
 }) {
   const [open, setOpen] = useState<string | null>(null);
+  // One query for the whole list, not one per row. See lib/feedback-store.ts.
+  const { verdicts, setVerdict, ready: verdictsReady } = useFeedback();
 
   return (
     <div>
@@ -103,6 +107,21 @@ export function SavedGrid({
               >
                 {open === item.id ? "Hide the ratios" : "See the ratios"}
               </button>
+            </div>
+
+            {/* Its own row, under the actions rather than among them.
+ 
+                Open and Remove are things you do to a saved recipe; this is an
+                answer to a question the app is asking. Putting it in the same
+                row would have made it read as a third action, and at 390px the
+                five controls would have wrapped into an undifferentiated pile
+                of pills. */}
+            <div className="border-t border-line-soft px-4 py-3">
+              <BakedIt
+                verdict={verdicts?.[item.recipe.id] ?? null}
+                onSet={(liked) => void setVerdict(item.recipe.id, liked)}
+                disabled={!verdictsReady}
+              />
             </div>
 
             {open === item.id && (
