@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { useSupabaseUser } from "@/lib/supabase-user";
 
@@ -26,7 +26,9 @@ export function SaveButton({
 }) {
   const { isSignedIn, userId } = useAuth();
   const supabase = useSupabaseUser();
+  const wrap = useRef<HTMLSpanElement>(null);
   const [saved, setSaved] = useState<boolean | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -48,7 +50,47 @@ export function SaveButton({
     };
   }, [supabase, userId, recipeId]);
 
+  // Asking is cancelled by clicking anywhere else, so the button never sits in
+  // a state the reader has to deal with before doing something unrelated.
+  useEffect(() => {
+    if (!confirming) return;
+    const cancel = (e: MouseEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setConfirming(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setConfirming(false);
+    };
+    document.addEventListener("mousedown", cancel);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", cancel);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [confirming]);
+
   if (!isSignedIn) return null;
+
+  /**
+   * Removing asks first; saving does not.
+   *
+   * The two are not symmetrical. Saving is cheap and undone by clicking the
+   * same button, so a confirmation there is a tax on the common case.
+   * Unsaving throws away the note of what you typed when you saved it, which
+   * nothing else records -- and on the Saved page the row leaves the list, so
+   * a misclick costs you the thing you were looking at.
+   *
+   * Two steps on the button rather than a dialog. A dialog for one bookmark is
+   * heavier than the decision, and this page already prefers opening things in
+   * place to covering them.
+   */
+  async function onClick() {
+    if (saved && !confirming) {
+      setConfirming(true);
+      return;
+    }
+    setConfirming(false);
+    await toggle();
+  }
 
   async function toggle() {
     if (!supabase || !userId) return;
@@ -71,13 +113,13 @@ export function SaveButton({
     }
   }
 
-  const label = saved ? "Saved" : "Save";
+  const label = confirming ? "Remove?" : saved ? "Saved" : "Save";
 
   return (
-    <span className="inline-flex flex-col items-start gap-1">
+    <span ref={wrap} className="inline-flex flex-col items-start gap-1">
       <button
         type="button"
-        onClick={toggle}
+        onClick={onClick}
         aria-pressed={saved === true}
         disabled={saved === null}
         className={[
@@ -85,7 +127,9 @@ export function SaveButton({
           // transition, not transition-colors: the hover darkens with a filter,
           // which transition-colors does not animate.
           "rounded-full border-2 font-semibold transition disabled:opacity-50",
-          saved
+          confirming
+            ? "border-clay-deep bg-paper text-clay-deep hover:bg-cream-deep"
+            : saved
             // Darkened rather than lightened. paper on sage is 2.39 and fails
             // AA outright, so the obvious "lighten on hover" would have made
             // the label unreadable; brightness-90 takes sage-deep from 4.55 to
