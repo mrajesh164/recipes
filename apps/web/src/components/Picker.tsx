@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { refusesOptimiser } from "@/lib/image-hosts";
 import { Recommendation } from "./Recommendation";
@@ -29,7 +29,15 @@ import { readUnknownWords, type Guess, type Inference } from "@/lib/semantic";
  * page, so changing texture is instant with no second request.
  */
 
-/** Clicking one fills the box, so the vocabulary is discoverable. */
+/**
+ * Clicking one fills the box, so the vocabulary is discoverable.
+ *
+ * Fills it and stops there. These used to submit as well, which made them the
+ * one route to an answer that skipped the Find button -- so the first thing a
+ * new reader clicked taught them that recipes appear on their own, and the
+ * button beside the box looked decorative. Now every answer on this page comes
+ * from the same deliberate press.
+ */
 const EXAMPLES = [
   "chewy",
   "crispy edges, soft middle",
@@ -45,6 +53,7 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
   // cursor. Nothing happens now until you finish and press Enter.
   const [draft, setDraft] = useState("");
   const [query, setQuery] = useState("");
+  const box = useRef<HTMLInputElement>(null);
 
   /**
    * Words the vocabulary did not know, read as the nearest thing it does.
@@ -250,6 +259,7 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
       >
         <input
           id="q"
+          ref={box}
           type="search"
           value={draft}
           onChange={(e) => {
@@ -267,9 +277,9 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
           type="submit"
           disabled={draft.trim() === ""}
           className="flex-none rounded-2xl bg-clay-deep px-6 font-semibold text-paper
-                     transition hover:brightness-90 disabled:opacity-40"
+                     whitespace-nowrap transition hover:brightness-90 disabled:opacity-40"
         >
-          Find
+          Find a recipe
         </button>
       </form>
 
@@ -280,7 +290,10 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
               type="button"
               onClick={() => {
                 setDraft(e);
-                setQuery(e);
+                // Focus moves to the box so the next step is where the cursor
+                // is: an example that fills a field you are not in reads as
+                // nothing having happened.
+                box.current?.focus();
               }}
               className="rounded-full border border-line bg-paper px-3 py-2 text-xs text-ink-soft
                          hover:border-pink-deep hover:text-ink"
