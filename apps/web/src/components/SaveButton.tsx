@@ -184,7 +184,13 @@ export function SaveButton({
           // transition, not transition-colors: the hover darkens with a filter,
           // which transition-colors does not animate.
           "rounded-full border-2 font-semibold transition disabled:opacity-50",
-          saved
+          // The sage fill says "this is saved", a state. It is wrong under the
+          // word Remove: on the saved list that put a destructive action in
+          // the affirmative colour, at the same visual weight as the filled
+          // Open the recipe beside it, which is the "actions all look equally
+          // important" problem the hierarchy pass was meant to end. Quiet
+          // outline there; Open keeps the only filled button on the card.
+          saved && !inSavedList
             // Darkened rather than lightened. paper on sage is 2.39 and fails
             // AA outright, so the obvious "lighten on hover" would have made
             // the label unreadable; brightness-90 takes sage-deep from 4.55 to
