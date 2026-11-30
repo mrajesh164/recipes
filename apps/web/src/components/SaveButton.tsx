@@ -19,10 +19,20 @@ export function SaveButton({
   recipeId,
   savedFor,
   compact = false,
+  inSavedList = false,
 }: {
   recipeId: string;
   savedFor?: string;
   compact?: boolean;
+  /**
+   * On the Saved page, where every recipe is saved by definition.
+   *
+   * "Saved" is feedback that your click worked, which is the right word on the
+   * recommendation and in browse. On the Saved page it is a label describing
+   * the page you are already on, sitting on the one control that does the only
+   * thing you might want: taking it off the list. So there it says Remove.
+   */
+  inSavedList?: boolean;
 }) {
   const { isSignedIn, userId } = useAuth();
   const supabase = useSupabaseUser();
@@ -113,7 +123,54 @@ export function SaveButton({
     }
   }
 
-  const label = confirming ? "Remove?" : saved ? "Saved" : "Save";
+  const label = saved ? (inSavedList ? "Remove" : "Saved") : "Save";
+
+  /* Asked in words, with two answers.
+ 
+     The button used to turn into "Remove?" and wait for a second click on
+     itself. That is the whole confirmation squeezed into one control: the
+     question, the yes and the no are all the same four pixels, so the only way
+     to decline is to realise you should click somewhere else. Saying it as a
+     sentence with Remove and Keep under it makes both answers reachable and
+     makes the question legible as a question. */
+  if (confirming) {
+    return (
+      <span ref={wrap} className="inline-flex flex-col items-start gap-1.5">
+        <span id={`remove-${recipeId}`} className="text-xs text-ink-soft">
+          Remove this from your saved recipes?
+        </span>
+        <span className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setConfirming(false);
+              void toggle();
+            }}
+            aria-describedby={`remove-${recipeId}`}
+            className={[
+              compact ? "px-3 py-2 text-xs" : "px-4 py-3 text-sm",
+              "rounded-full border-2 border-clay-deep bg-clay-deep font-semibold",
+              "text-paper transition hover:brightness-90",
+            ].join(" ")}
+          >
+            Remove
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirming(false)}
+            className={[
+              compact ? "px-3 py-2 text-xs" : "px-4 py-3 text-sm",
+              "rounded-full border-2 border-line bg-paper font-semibold transition",
+              "hover:border-clay-deep hover:bg-cream-deep",
+            ].join(" ")}
+          >
+            Keep it
+          </button>
+        </span>
+        {error && <span className="text-xs text-pink-deep">Couldn&apos;t save: {error}</span>}
+      </span>
+    );
+  }
 
   return (
     <span ref={wrap} className="inline-flex flex-col items-start gap-1">
@@ -127,9 +184,7 @@ export function SaveButton({
           // transition, not transition-colors: the hover darkens with a filter,
           // which transition-colors does not animate.
           "rounded-full border-2 font-semibold transition disabled:opacity-50",
-          confirming
-            ? "border-clay-deep bg-paper text-clay-deep hover:bg-cream-deep"
-            : saved
+          saved
             // Darkened rather than lightened. paper on sage is 2.39 and fails
             // AA outright, so the obvious "lighten on hover" would have made
             // the label unreadable; brightness-90 takes sage-deep from 4.55 to

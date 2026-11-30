@@ -21,10 +21,13 @@ import { SaveButton } from "./SaveButton";
 export function RecipeActions({
   recipe,
   savedFor,
+  inSavedList = false,
 }: {
   recipe: ScoredRecipe;
   /** The query that produced this pick, stored with the save. */
   savedFor?: string;
+  /** Passed through: on the Saved page the save control reads Remove. */
+  inSavedList?: boolean;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -44,7 +47,7 @@ export function RecipeActions({
         <ExternalLinkIcon />
         <span className="sr-only">(opens in a new tab)</span>
       </a>
-      <SaveButton recipeId={recipe.id} savedFor={savedFor} />
+      <SaveButton recipeId={recipe.id} savedFor={savedFor} inSavedList={inSavedList} />
     </div>
   );
 }

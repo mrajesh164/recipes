@@ -91,7 +91,11 @@ export function SavedGrid({
             {/* The action row, same component and same order as everywhere
                 else, on a ruled footer so it is in one place on every row. */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft px-4 py-3">
-              <RecipeActions recipe={item.recipe} savedFor={item.savedFor ?? undefined} />
+              <RecipeActions
+                recipe={item.recipe}
+                savedFor={item.savedFor ?? undefined}
+                inSavedList
+              />
               <button
                 type="button"
                 onClick={() => setOpen(open === item.id ? null : item.id)}
