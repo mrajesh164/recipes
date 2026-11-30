@@ -54,13 +54,14 @@ export function WhyThisOne({
   const grams = (n: number) => `${Math.round(n * 100)} g`;
 
   /**
+   * Kept for the degenerate case, where a bar cannot say anything and the
+   * figure is all there is.
+   *
    * The denominator is in the string, not assumed.
    *
-   * The other two ratios carry theirs in the label: "Butter per 100 g flour",
-   * and then "132 g" needs no explanation. Brown sugar had the label "Brown
-   * sugar" and the value "79%", which left the obvious question unanswered,
-   * 79% of what. It is 79% of the sugar in the recipe, and the only place that
-   * fact can live is next to the number.
+   * "79%" on its own left the obvious question unanswered, 79% of what. It is
+   * 79% of the sugar in the recipe, and when a figure is shown at all the only
+   * place that fact can live is next to it.
    */
   const shareOfSugar = (n: number) => `${Math.round(n * 100)}% of the sugar`;
 
@@ -78,7 +79,7 @@ export function WhyThisOne({
   const plots = mine
     ? [
         {
-          label: "Butter per 100 g flour",
+          label: "Butter",
           hint: "more = chewier",
           values: distribution.fatPerFlour,
           picked: mine.fatPerFlour,
@@ -92,7 +93,7 @@ export function WhyThisOne({
           format: shareOfSugar,
         },
         {
-          label: "Sugar per 100 g flour",
+          label: "Sugar",
           hint: "more = crispier",
           values: distribution.sugarPerFlour,
           picked: mine.sugarPerFlour,
@@ -174,26 +175,58 @@ export function WhyThisOne({
 
       {askedEffort && prefs && <EffortReasons recipe={recipe} prefs={prefs} />}
 
-      {showRatios && lead && (
-        <div className={askedEffort ? "mt-3" : "mt-1"}>
-          <RangePlot {...lead} />
+      {/* All three behind one control, rather than one shown and two hidden.
+ 
+          The lead-plus-two arrangement was there because three stacked plots
+          asked a reader to compare three things before learning anything. That
+          reasoning holds, and the answer to it turns out to be fewer numbers
+          per plot rather than fewer plots -- each one now says where the recipe
+          sits in words, so three of them read as a list instead of as
+          arithmetic. Behind a button because the ratios are the evidence, and
+          evidence is what you go and look at when you want it. */}
+      {showRatios && (
+        <details className={`group ${askedEffort ? "mt-3" : "mt-1"} border-t border-line-soft`}>
+          <summary
+            className="-mx-2 cursor-pointer list-none rounded-xl px-2 py-2.5 text-xs
+                       font-semibold text-clay-deep hover:bg-cream-deep
+                       [&::-webkit-details-marker]:hidden"
+          >
+            <span className="group-open:hidden">Show ingredient ratios</span>
+            <span className="hidden group-open:inline">Hide ingredient ratios</span>
+          </summary>
 
-          <details className="group mt-1 border-t border-line-soft">
-            <summary
-              className="-mx-2 cursor-pointer list-none rounded-xl px-2 py-2.5 text-xs
-                         font-semibold text-clay-deep hover:bg-cream-deep
-                         [&::-webkit-details-marker]:hidden"
-            >
-              <span className="group-open:hidden">Show the other two ratios</span>
-              <span className="hidden group-open:inline">Hide them</span>
-            </summary>
+          {plots.length > 0 ? (
+            <>
+              {/* The basis, once.
+
+                  "Butter per 100 g flour" said it on every label, which put a
+                  100 next to every row for a fact that is the same on all of
+                  them. Said here it is read once and applies to all three.
+
+                  "The recipes this one was picked from" rather than "other
+                  cookies": the distribution is built from the pool the pick
+                  came out of, which is the search result and not the dish, so
+                  naming a dish here would describe a comparison that is not
+                  the one being drawn. */}
+              <p className="px-0.5 pb-1 text-xs text-ink-faint">
+                Measured against the flour, compared with the recipes this one
+                was picked from.
+              </p>
             <div className="divide-y divide-line-soft">
-              {rest.map((pl) => (
+              {plots.map((pl) => (
                 <RangePlot key={pl.label} {...pl} />
               ))}
             </div>
-          </details>
-        </div>
+            </>
+          ) : (
+            /* Said rather than left blank. A disclosure that opens onto
+               nothing reads as broken; this reads as an answer. */
+            <p className="px-0.5 pb-3 pt-1 text-xs text-ink-soft">
+              Not enough of this ingredient list could be read to work out its
+              ratios.
+            </p>
+          )}
+        </details>
       )}
     </div>
   );
