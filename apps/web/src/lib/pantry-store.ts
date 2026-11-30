@@ -90,5 +90,17 @@ export function usePantry() {
     [supabase, userId, items],
   );
 
-  return { items, add, remove, error, ready: items !== null };
+  /** Empty the whole list in one statement rather than a delete per chip. */
+  const clearAll = useCallback(async () => {
+    if (!supabase || !userId) return;
+    const before = items ?? [];
+    setItems([]);
+    const { error } = await supabase.from("pantry_items").delete().eq("user_id", userId);
+    if (error) {
+      setError(error.message);
+      setItems(before);
+    }
+  }, [supabase, userId, items]);
+
+  return { items, add, remove, clearAll, error, ready: items !== null };
 }

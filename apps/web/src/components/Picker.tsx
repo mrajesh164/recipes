@@ -92,8 +92,32 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
     query,
   );
   const interpretation = interpret(resolved);
-  const { items: pantryItems, add, remove, ready } = usePantry();
+  const { items: pantryItems, add, remove, clearAll, ready } = usePantry();
   const [pantryOpen, setPantryOpen] = useState(true);
+
+  /**
+   * What the ranking is using, as against what is being edited.
+   *
+   * The pantry saves every change immediately -- it is the reader's own list
+   * and losing an edit would be worse than any staleness. But the *answer* only
+   * moves when they say so. Adding four things one at a time re-ranked the page
+   * four times, so the recommendation kept changing under someone who had not
+   * finished describing their cupboard yet.
+   *
+   * The box above has a Find button for exactly this reason; this is the same
+   * bargain. Starts in step with the saved list, so a returning reader sees
+   * their pantry already applied rather than having to re-confirm it.
+   */
+  const [applied, setApplied] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (applied === null && pantryItems !== null) setApplied(pantryItems);
+  }, [applied, pantryItems]);
+
+  const pantryChanged =
+    applied !== null &&
+    pantryItems !== null &&
+    (applied.length !== pantryItems.length ||
+      applied.some((item, n) => item !== pantryItems[n]));
   const asked = query.trim().length > 0 && !interpretation.empty;
 
   // Naming a dish removes candidates rather than reordering them, so the
@@ -165,10 +189,10 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
    * out of 1,385, and combined with a dish it would often leave none -- a dead
    * end rather than an answer. candidatesFor stays the only hard filter.
    */
-  const pantryOn = (pantryItems?.length ?? 0) > 0;
+  const pantryOn = (applied?.length ?? 0) > 0;
   const fitOf = (r: ScoredRecipe) =>
     pantryFit(
-      pantryItems ?? [],
+      applied ?? [],
       r.ingredients.map((i) => ({ raw: i.raw_text, canonicalName: i.canonical_name })),
     );
   const shortfallOf = (r: ScoredRecipe) =>
@@ -306,13 +330,21 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
           >
             {pantryOpen
               ? "Hide"
-              : pantryItems && pantryItems.length > 0
-                ? `Show ${pantryItems.length}`
+              : applied && applied.length > 0
+                ? `Show ${applied.length}`
                 : "Show"}
           </button>
         </div>
         {pantryOpen && (
-          <PantryBox items={pantryItems} ready={ready} onAdd={add} onRemove={remove} />
+          <PantryBox
+            items={pantryItems}
+            ready={ready}
+            onAdd={add}
+            onRemove={remove}
+            onClearAll={clearAll}
+            changed={pantryChanged}
+            onApply={() => setApplied(pantryItems ?? [])}
+          />
         )}
       </section>
 

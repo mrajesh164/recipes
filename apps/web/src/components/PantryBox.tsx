@@ -43,11 +43,18 @@ export function PantryBox({
   ready,
   onAdd,
   onRemove,
+  onClearAll,
+  changed,
+  onApply,
 }: {
   items: string[] | null;
   ready: boolean;
   onAdd: (item: string) => void;
   onRemove: (item: string) => void;
+  onClearAll: () => void;
+  /** True when the list has been edited since the ranking last used it. */
+  changed: boolean;
+  onApply: () => void;
 }) {
   const [draft, setDraft] = useState("");
   const have = items ?? [];
@@ -140,6 +147,32 @@ export function PantryBox({
             </p>
           )}
       </div>
+
+      {/* The answer moves when the reader says so, not while they are still
+          describing their cupboard.
+ 
+          Adding four things one at a time re-ranked the page four times, so the
+          recommendation kept changing under someone who had not finished. The
+          box above has a Find button for the same reason; this is the same
+          bargain. The list itself still saves as it is edited -- it is the
+          reader's own data and losing an edit would be worse than staleness --
+          so this commits the ranking, not the pantry. */}
+      {changed && (
+        <div className="border-t-2 border-line px-5 py-4">
+          <button
+            type="button"
+            onClick={onApply}
+            className="rounded-2xl bg-clay-deep px-5 py-3 text-sm font-semibold text-paper
+                       transition hover:brightness-90"
+          >
+            {have.length === 0
+              ? "Use no ingredients"
+              : have.length === 1
+                ? "Use this ingredient"
+                : `Use these ${have.length} ingredients`}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
