@@ -135,8 +135,21 @@ export function SaveButton({
      makes the question legible as a question. */
   if (confirming) {
     return (
-      <span ref={wrap} className="inline-flex flex-col items-start gap-1.5">
-        <span id={`remove-${recipeId}`} className="text-xs text-ink-soft">
+      <span
+        ref={wrap}
+        /* w-full, so the question and its answers take a row of their own.
+ 
+           Squeezed into the action row they sat to the right of the filled
+           Open the recipe, with the question floating above two buttons whose
+           left edge lined up with nothing: three different left edges in one
+           row. A question and its answers are one unit and now read as one
+           line, aligned with the button above them.
+
+           items-center, not items-start: the question and the buttons share a
+           centre line rather than hanging off the top of them. */
+        className="flex w-full flex-wrap items-center gap-x-3 gap-y-2"
+      >
+        <span id={`remove-${recipeId}`} className="text-sm font-semibold text-ink">
           Remove this from your saved recipes?
         </span>
         <span className="flex flex-wrap items-center gap-2">
@@ -149,7 +162,13 @@ export function SaveButton({
             aria-describedby={`remove-${recipeId}`}
             className={[
               compact ? "px-3 py-2 text-xs" : "px-4 py-3 text-sm",
-              "rounded-full border-2 border-clay-deep bg-clay-deep font-semibold",
+              // pink-deep, not clay-deep. Clay is the primary action's colour
+              // and Open the recipe is sitting right above this, so a filled
+              // clay Remove made the destructive answer look like the thing
+              // the card is for. paper on pink-deep is 4.79, which passes AA,
+              // so the one button that throws something away is both the
+              // obvious answer and visibly not the primary one.
+              "rounded-full border-2 border-pink-deep bg-pink-deep font-semibold",
               "text-paper transition hover:brightness-90",
             ].join(" ")}
           >
@@ -167,7 +186,11 @@ export function SaveButton({
             Keep it
           </button>
         </span>
-        {error && <span className="text-xs text-pink-deep">Couldn&apos;t save: {error}</span>}
+        {error && (
+          <span className="w-full text-xs text-pink-deep">
+            Couldn&apos;t save: {error}
+          </span>
+        )}
       </span>
     );
   }
