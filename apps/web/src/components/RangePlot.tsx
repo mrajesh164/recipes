@@ -42,6 +42,26 @@ export function positionOf(values: number[], picked: number): number {
   return Math.round((below / values.length) * 100);
 }
 
+/**
+ * Where this sits, in words.
+ *
+ * This card carried four numbers for one fact: "Sugar per 100 g flour 47 g"
+ * over a bar labelled 18 g and 173 g. Each was added to answer a fair question
+ * -- what is 47 of, what is the bar full of -- and together they turned a
+ * comparison into arithmetic the reader has to do.
+ *
+ * So the number is a phrase and the bar carries the quantity. The bar still
+ * fills to the real position, so the two agree; what has gone is being asked
+ * to work out that 47 sits a fifth of the way between 18 and 173.
+ */
+function standing(along: number): string {
+  if (along < 15) return "much less than most";
+  if (along < 40) return "less than most";
+  if (along <= 60) return "about average";
+  if (along <= 85) return "more than most";
+  return "much more than most";
+}
+
 export function RangePlot({
   label,
   hint,
@@ -87,7 +107,7 @@ export function RangePlot({
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-sm font-semibold">
           {label}{" "}
-          <span className="tabular-nums text-clay-deep">{format(picked)}</span>
+          <span className="text-clay-deep">{standing(along)}</span>
         </span>
         <span className="text-xs italic text-ink-faint">{hint}</span>
       </div>
@@ -99,12 +119,7 @@ export function RangePlot({
         />
       </div>
 
-      {/* The two ends of the scale. This is what makes the fill mean something:
-          without them a filled bar is a quantity of nothing in particular. */}
-      <div className="mt-1 flex justify-between text-xs tabular-nums text-ink-faint">
-        <span>{format(lo)}</span>
-        <span>{format(hi)}</span>
-      </div>
+
     </div>
   );
 }
