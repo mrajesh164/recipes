@@ -197,20 +197,23 @@ export function WhyThisOne({
 
           {plots.length > 0 ? (
             <>
-              {/* The basis, once.
+              {/* What the words below are relative to, in one short line.
 
                   "Butter per 100 g flour" said it on every label, which put a
-                  100 next to every row for a fact that is the same on all of
-                  them. Said here it is read once and applies to all three.
+                  100 next to every row for a fact true of all of them.
 
-                  "The recipes this one was picked from" rather than "other
-                  cookies": the distribution is built from the pool the pick
-                  came out of, which is the search result and not the dish, so
-                  naming a dish here would describe a comparison that is not
-                  the one being drawn. */}
+                  Said here it was first "Measured against the flour, compared
+                  with the recipes this one was picked from", which was
+                  accurate and unreadable -- two clauses of method to set up
+                  three words of meaning. The flour basis is why the comparison
+                  is fair, not something a reader has to hold, and "the other
+                  recipes here" is both true of the pool and plain.
+
+                  "Here" rather than "other cookies" because the distribution
+                  comes from the pool the pick came out of, which is the search
+                  result and not the dish. */}
               <p className="px-0.5 pb-1 text-xs text-ink-faint">
-                Measured against the flour, compared with the recipes this one
-                was picked from.
+                Compared with the other recipes here.
               </p>
             <div className="divide-y divide-line-soft">
               {plots.map((pl) => (
