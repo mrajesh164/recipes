@@ -41,6 +41,15 @@ export interface Signal {
 export interface Ratios {
   fatPerFlour: number;
   sugarPerFlour: number;
+  /**
+   * Salt per unit flour.
+   *
+   * Not a texture lever, which is why nothing in the scoring reads it. It is
+   * here because "salty" is a reasonable thing to ask for and the corpus can
+   * answer it: 1,235 recipes resolve a salt weight, the median is 1.43 g per
+   * 100 g of flour, and the spread is wide enough to rank on.
+   */
+  saltPerFlour: number;
   /** Brown as a fraction of all sugar, 0-1. */
   brownShare: number;
 }
@@ -209,6 +218,8 @@ export function scoreTexture(input: TextureInput): TextureScores {
     return { chewy: 0, cakey: 0, crispy: 0, ratios: null, signals: [], confidence: "low" };
   }
 
+  const salt = gramsOf(ingredients, ["salt", "kosher salt", "sea salt"]);
+
   const brownShare = sugar > 0 ? brown / sugar : 0;
   const fatRatio = fat / flour;
   const sugarRatio = sugar / flour;
@@ -338,7 +349,12 @@ export function scoreTexture(input: TextureInput): TextureScores {
 
   return {
     chewy, cakey, crispy, signals, confidence,
-    ratios: { fatPerFlour: fatRatio, sugarPerFlour: sugarRatio, brownShare },
+    ratios: {
+      fatPerFlour: fatRatio,
+      sugarPerFlour: sugarRatio,
+      saltPerFlour: salt / flour,
+      brownShare,
+    },
   };
 }
 

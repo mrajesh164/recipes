@@ -84,8 +84,13 @@ for (const r of recipes) {
  * Below that a word is usually a brand, a typo or one baker's flourish, and
  * answering "4 recipes use chambord" is not useful enough to be worth matching
  * on. It is a floor on evidence, not a judgement about the word.
+ *
+ * Raised from five to ten after "tasty" turned up in the vocabulary: six
+ * recipes write the word in an ingredient line, so a reader typing it was told
+ * their request had been understood as those six. Ten is still low enough to
+ * keep tahini at nine recipes out and zucchini at twenty-five in.
  */
-const FLOOR = 5;
+const FLOOR = 10;
 const vocab = [...inRecipes.entries()]
   .filter(([, n]) => n >= FLOOR)
   .sort((a, b) => b[1] - a[1]);

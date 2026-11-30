@@ -101,6 +101,17 @@ for (const [dish, list] of [...byDish].sort((a, b) => b[1].length - a[1].length)
   };
 }
 
+/**
+ * Salt per unit flour, over the recipes that resolve one.
+ *
+ * The same 10th-to-90th band as the ratio windows, so a query for "salty"
+ * spreads across what the corpus actually contains rather than across a range
+ * somebody imagined.
+ */
+const saltWindow = window(
+  rows.map((r) => r.scores.ratios!.saltPerFlour).filter((v) => v > 0),
+).map((v) => Math.round(v * 10000) / 10000) as [number, number];
+
 const dishes: Record<string, { n: number; fat: [number, number]; sugar: [number, number] }> = {};
 for (const [dish, list] of [...byDish].sort((a, b) => b[1].length - a[1].length)) {
   dishes[dish] = {
@@ -146,6 +157,18 @@ export interface Effort {
 export const OVERALL_EFFORT: Effort = ${JSON.stringify(effortOverall)};
 
 export const DISH_EFFORT: Readonly<Record<string, Effort>> = ${JSON.stringify(effortByDish, null, 2)};
+
+/**
+ * The range the taste questions are scored across.
+ *
+ * Salt is not a texture lever, so nothing in scoreTexture reads it -- it is
+ * measured because "salty" is a reasonable thing to ask and the corpus can
+ * answer it. Sugar is here too so that "sweet" is scored against the same kind
+ * of measured range rather than a number somebody chose.
+ */
+export const TASTE_WINDOW: Readonly<{ salt: readonly [number, number]; sugar: readonly [number, number] }> = ${JSON.stringify(
+  { salt: saltWindow, sugar: overall.sugar },
+)};
 `;
 
 const path = join(ROOT, "packages/core/src/windows.ts");

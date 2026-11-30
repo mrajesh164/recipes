@@ -21,6 +21,7 @@ export function asRankable(r: ScoredRecipe): Rankable {
     ratingCount: r.rating_count,
     reviews: r.reviews,
     dishType: r.dish_type,
+    ratios: r.scores.ratios,
     ingredientCount: r.ingredients.length,
   };
 }

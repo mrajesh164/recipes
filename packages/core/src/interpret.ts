@@ -53,12 +53,16 @@ export interface Preferences {
   popular: boolean;
 }
 
-import { DISH_EFFORT, OVERALL_EFFORT, type Effort } from "./windows.ts";
+import { DISH_EFFORT, OVERALL_EFFORT, TASTE_WINDOW, type Effort } from "./windows.ts";
 import { INGREDIENT_WORDS, recipesUsing } from "./ingredients.ts";
 
 export interface Interpretation {
   /** Weight per texture, 0-1. All zero when no texture word was found. */
   textures: Record<Texture, number>;
+  /** Weight per taste the corpus can answer. See Taste. */
+  tastes: Record<Taste, number>;
+  /** Tastes ruled out: "less sweet". */
+  refusedTastes: Taste[];
   prefs: Preferences;
   /** Dishes named. Empty means "any dish", not "no dishes". */
   dishes: DishName[];
@@ -77,12 +81,6 @@ export interface Interpretation {
   excludedIngredients: string[];
   /** Ingredient words read as something the corpus uses, shown back. */
   readIngredientsAs: { typed: string; meant: string }[];
-  /**
-   * Words about taste, which this app does not score. Kept apart from
-   * `unrecognised` because "no recipe here uses salty" would be false -- salt
-   * is in 1,281 of them -- where "this reads texture, not taste" is true.
-   */
-  tasteWords: string[];
   /** Phrases recognised, in the user's own words, to show back to them. */
   understood: string[];
   /** Words that meant nothing here. Shown so the gap is visible. */
@@ -575,35 +573,9 @@ function negatedRegex(phrase: string): RegExp {
  */
 const INGREDIENT_LIST = Object.keys(INGREDIENT_WORDS);
 
-/**
- * Taste is a thing this app does not model, and will not guess at.
- *
- * It scores three textures and has no flavour axis, so a word about taste has
- * no honest home here. Left to the other passes they land somewhere absurd:
- * "bitter" is a proper prefix of bittersweet and one edit from butter, so
- * "very bitter" came back first as "preferring the ones with bittersweet" and
- * then as butter -- a taste question answered with an ingredient, twice.
- *
- * Checked before the exact lookup, not after. "sweet" really is in the
- * vocabulary, from sweetened condensed milk and semi-sweet chocolate, so an
- * exact match finds it and "preferring the ones with sweet" is the result --
- * true of the string and useless as an answer.
- *
- * A closed list is right here for the same reason it is right for modifiers:
- * these are describing words rather than things, and English is not making
- * more of them. "No recipe here uses bitter" is true, and more use than a
- * confident wrong substitution.
- */
-export const TASTE_WORDS = new Set([
-  "bitter", "sweet", "salty", "savory", "savoury", "sour", "tangy", "bland",
-  "rich", "mild", "spicy", "sharp", "plain", "strong", "subtle", "balanced",
-  "flavourful", "flavorful", "tasty", "delicious",
-]);
-
 export function resolveIngredient(typed: string): string | null {
   const w = typed.trim().toLowerCase();
   if (!w) return null;
-  if (TASTE_WORDS.has(w)) return null;
   if (recipesUsing(w) > 0) return w;
 
   // Inflections, in both directions.
@@ -675,6 +647,22 @@ export function resolveIngredient(typed: string): string | null {
   let bestD = Infinity;
   for (const cand of INGREDIENT_LIST) {
     if (Math.abs(cand.length - w.length) > allowed) continue;
+    /**
+     * A typo changes the length; a different word usually does not.
+     *
+     * This is what replaced a list of taste words. "bitter" is one edit from
+     * "butter" and "spicy" one from "spice", and both were resolving -- a
+     * taste answered with an ingredient. But the mistyped words are not like
+     * that: "cocnut", "cinamon", "chocolat" are all a dropped letter, so the
+     * candidate is longer than what was typed.
+     *
+     * Same length means a letter was swapped rather than missed, which is far
+     * more often two different words than one misspelled one. Rejecting those
+     * costs the occasional real transposition and buys not having to enumerate
+     * every flavour word in English -- which was the alternative, and which
+     * would have missed "spicy" and "sour" and whatever comes next.
+     */
+    if (cand.length === w.length) continue;
     const d = editDistance(w, cand, allowed);
     if (d <= allowed && d < bestD) {
       bestD = d;
@@ -684,6 +672,24 @@ export function resolveIngredient(typed: string): string | null {
   return best;
 }
 
+/**
+ * The two tastes the corpus can answer.
+ *
+ * Salt and sugar per unit flour are both measured, so these are scored like a
+ * texture rather than set aside like bitter. Inflections included because a
+ * reader writes "saltier" as readily as "salty".
+ */
+export type Taste = "salty" | "sweet";
+
+const TASTE_WORDS_SCORED: ReadonlyArray<readonly [string, Taste]> = [
+  ["salty", "salty"],
+  ["saltier", "salty"],
+  ["salted", "salty"],
+  ["sweet", "sweet"],
+  ["sweeter", "sweet"],
+  ["sugary", "sweet"],
+];
+
 /** Built once: compiling ~200 regexes per keystroke would be wasteful. */
 const COMPILED = {
   textures: TEXTURE_WORDS.map(([p, w]) => [phraseRegex(p), p, w] as const),
@@ -691,6 +697,7 @@ const COMPILED = {
   // never reaches the plain "chewy" pass.
   negated: TEXTURE_WORDS.map(([p, w]) => [negatedRegex(p), p, w] as const),
   prefs: PREF_WORDS.map(([p, k]) => [phraseRegex(p), p, k] as const),
+  tastes: TASTE_WORDS_SCORED.map(([p, t]) => [phraseRegex(p), p, t] as const),
   dishes: DISH_WORDS.map(([p, d]) => [phraseRegex(p), p, d] as const),
   // And the same for dishes, which had none. "no peanuts" was read as a
   // request for peanut butter: the negator was not matched, the dish word
@@ -737,10 +744,12 @@ export function interpret(input: string): Interpretation {
   const text = input.toLowerCase().replace(/[^a-z\s-]/g, " ").replace(/\s+/g, " ").trim();
 
   const textures: Record<Texture, number> = { chewy: 0, cakey: 0, crispy: 0 };
+  const tastes: Record<Taste, number> = { salty: 0, sweet: 0 };
   const prefs: Preferences = { quick: false, easy: false, popular: false };
   const dishes: DishName[] = [];
   const excludedDishes: DishName[] = [];
   const refusedDishes: string[] = [];
+  const refusedTastes: Taste[] = [];
   const understood: string[] = [];
   const refused: string[] = [];
 
@@ -786,6 +795,21 @@ export function interpret(input: string): Interpretation {
     for (const [k, v] of Object.entries(weights)) {
       textures[k as Texture] = Math.max(textures[k as Texture], Math.min(1, v * scale));
     }
+    understood.push(mod ? `${mod.word} ${phrase}` : phrase);
+  }
+
+  // Tastes, read the same way textures are, so the modifiers compose over them
+  // too: "very sweet", "a bit salty", "less sweet".
+  for (const [re, phrase, taste] of COMPILED.tastes) {
+    if (!take(re)) continue;
+    const mod = lifted.modified.get(phrase);
+    const scale = mod?.scale ?? 1;
+    if (scale < 0) {
+      refusedTastes.push(taste);
+      understood.push(`${mod!.word} ${phrase}`);
+      continue;
+    }
+    tastes[taste] = Math.max(tastes[taste], Math.min(1, scale));
     understood.push(mod ? `${mod.word} ${phrase}` : phrase);
   }
 
@@ -838,23 +862,14 @@ export function interpret(input: string): Interpretation {
     if (!bucket.includes(resolved)) bucket.push(resolved);
   }
 
-  /**
-   * Taste words are their own answer, not an unread word.
-   *
-   * Reporting "salty" as unread led the page to say no recipe here uses it,
-   * which is false -- salt is in 1,281 of them. The true statement is that this
-   * app scores texture and not taste, and that is worth saying in its own
-   * words rather than hiding inside a list of things it could not read.
-   */
-  const tasteWords = [...new Set(leftover.filter((w) => TASTE_WORDS.has(w)))];
-  const unrecognised = leftover.filter(
-    (w) => !TASTE_WORDS.has(w) && resolveIngredient(w) === null,
-  );
+
+  const unrecognised = leftover.filter((w) => resolveIngredient(w) === null);
 
   // A negation on its own is understood. It says which cookies you do not
   // want, which is less than a texture but is not nothing, and the empty
   // state should not claim otherwise.
   const empty =
+    refusedTastes.length === 0 &&
     understood.length === 0 &&
     refused.length === 0 &&
     refusedDishes.length === 0 &&
@@ -880,11 +895,12 @@ export function interpret(input: string): Interpretation {
 
   return {
     textures, prefs, dishes, understood, excluded, suggestions,
+    tastes,
+    refusedTastes,
     excludedDishes,
     wantedIngredients,
     excludedIngredients,
     readIngredientsAs,
-    tasteWords,
     // Textures only. A refused texture drops the ones that lean that way,
     // which is a matter of degree; a refused dish is gone entirely. The page
     // says each in its own words, so merging them here would have made it say
@@ -985,6 +1001,8 @@ export interface Rankable {
   ratingCount: number | null;
   /** What people wrote. Null where the source published none. */
   reviews: string[] | null;
+  /** The measured ratios, for the taste questions. Null where unparsed. */
+  ratios: { sugarPerFlour: number; saltPerFlour: number } | null;
   /** Which dish, so effort is judged against its own kind. */
   dishType: string | null;
   ingredientCount: number;
@@ -1055,11 +1073,52 @@ export function effortFor(dishType: string | null | undefined): Effort {
 
 const TRUST_EFFORT = 30;
 
+function clamp01(v: number): number {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
 export function matchScore(r: Rankable, i: Interpretation): number {
   let score =
     i.textures.chewy * r.scores.chewy +
     i.textures.cakey * r.scores.cakey +
     i.textures.crispy * r.scores.crispy;
+
+  /**
+   * Taste, where the corpus can answer it.
+   *
+   * Scored against the measured range rather than a number somebody chose, and
+   * weighted like a texture, because a reader who types "salty" has asked for
+   * one thing and should get it. A ruled-out taste subtracts the same amount,
+   * which is what "less sweet" means.
+   *
+   * Only two of these exist because only two have a proxy in an ingredient
+   * list. Bitter does not, and no weighting makes one.
+   */
+  if (r.ratios) {
+    if (i.tastes.salty > 0) {
+      score +=
+        i.tastes.salty *
+        clamp01(
+          (r.ratios.saltPerFlour - TASTE_WINDOW.salt[0]) /
+            (TASTE_WINDOW.salt[1] - TASTE_WINDOW.salt[0]),
+        ) *
+        0.6;
+    }
+    if (i.tastes.sweet > 0) {
+      score +=
+        i.tastes.sweet *
+        clamp01(
+          (r.ratios.sugarPerFlour - TASTE_WINDOW.sugar[0]) /
+            (TASTE_WINDOW.sugar[1] - TASTE_WINDOW.sugar[0]),
+        ) *
+        0.6;
+    }
+    for (const t of i.refusedTastes) {
+      const v = t === "salty" ? r.ratios.saltPerFlour : r.ratios.sugarPerFlour;
+      const [lo, hi] = t === "salty" ? TASTE_WINDOW.salt : TASTE_WINDOW.sugar;
+      score -= clamp01((v - lo) / (hi - lo)) * 0.6;
+    }
+  }
 
   // Judged against its own kind. See effortFor: a fixed bar here meant "is a
   // cookie" rather than "is quick".

@@ -212,3 +212,13 @@ export const DISH_EFFORT: Readonly<Record<string, Effort>> = {
     "bakeMinutes": 38
   }
 };
+
+/**
+ * The range the taste questions are scored across.
+ *
+ * Salt is not a texture lever, so nothing in scoreTexture reads it -- it is
+ * measured because "salty" is a reasonable thing to ask and the corpus can
+ * answer it. Sugar is here too so that "sweet" is scored against the same kind
+ * of measured range rather than a number somebody chose.
+ */
+export const TASTE_WINDOW: Readonly<{ salt: readonly [number, number]; sugar: readonly [number, number] }> = {"salt":[0.0067,0.0317],"sugar":[0.29,2.64]};

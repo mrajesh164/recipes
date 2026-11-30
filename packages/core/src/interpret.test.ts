@@ -91,7 +91,8 @@ const base: Rankable = {
   rating: 4.5,
   ratingCount: 50,
   reviews: null,
-  dishType: null, ingredientCount: 12,
+  dishType: null,
+  ratios: null, ingredientCount: 12,
 };
 
 test("texture dominates preferences", () => {
@@ -281,7 +282,8 @@ test("a dish on its own ranks by rating rather than by nothing", () => {
     rating: 5,
     ratingCount: 50,
     reviews: null,
-    dishType: null, ingredientCount: 10,
+    dishType: null,
+    ratios: null, ingredientCount: 10,
   };
   const worse: Rankable = { ...base, rating: 3 };
   const i = interpret("oatmeal");
@@ -433,7 +435,9 @@ test("a negated ingredient is ruled out, not asked for", () => {
 
 test("naming an ingredient is not an empty query", () => {
   assert.equal(interpret("no coconut").empty, false);
-  assert.equal(interpret("tahini").empty, false);
+  // Not tahini: nine recipes use it, which is under the ten-recipe floor the
+  // vocabulary is generated at, so it is deliberately not matched.
+  assert.equal(interpret("pecans").empty, false);
 });
 
 test("scaffolding in an ingredient line is not an ingredient", () => {
@@ -547,14 +551,11 @@ test("a taste word is not answered with an ingredient", () => {
   // butter -- bitter is a proper prefix of one and one edit from the other.
   // The app has three textures and no flavour axis, so the honest answer is
   // that it does not know, not a confident substitution.
-  for (const w of ["bitter", "sweet", "salty", "savory", "rich", "mild", "tasty"]) {
+  for (const w of ["bitter", "savory", "rich", "mild", "tasty"]) {
     assert.equal(resolveIngredient(w), null, w);
   }
   assert.deepEqual(interpret("very bitter").wantedIngredients, []);
-  // Reported as a taste rather than as unread: "no recipe here uses bitter"
-  // would be the wrong sentence, and for "salty" it would be false outright.
-  assert.deepEqual(interpret("very bitter").tasteWords, ["bitter"]);
-  assert.deepEqual(interpret("very bitter").unrecognised, []);
+  assert.ok(interpret("very bitter").unrecognised.includes("bitter"));
 });
 
 test("the ingredients that contain a taste word still resolve", () => {
@@ -573,13 +574,57 @@ test("an abbreviation is short; a word is not", () => {
   assert.equal(resolveIngredient("bitter"), null);
 });
 
-test("a taste word is set aside, not called unread", () => {
-  // "No recipe here uses salty" is false -- salt is in 1,281 of them. The true
-  // statement is that this scores texture and not taste.
-  assert.deepEqual(interpret("not salty").tasteWords, ["salty"]);
-  assert.deepEqual(interpret("not salty").unrecognised, []);
-  // And a taste word alongside a texture does not cost the texture.
+test("the tastes the corpus can answer are scored", () => {
+  // Salt and sugar per unit flour are both measured, so these two are ranked
+  // on rather than set aside.
+  assert.equal(interpret("salty").tastes.salty, 1);
+  assert.equal(interpret("sweet").tastes.sweet, 1);
+  // Modifiers compose over them like any other axis.
+  assert.ok(interpret("a bit salty").tastes.salty < 1);
+  assert.ok(interpret("a bit salty").tastes.salty > 0);
+  assert.deepEqual(interpret("less sweet").refusedTastes, ["sweet"]);
+  // A taste alongside a texture costs the texture nothing.
   assert.equal(interpret("salty chewy").textures.chewy, 1);
   // The ingredient is still an ingredient.
   assert.deepEqual(interpret("no salt").excludedIngredients, ["salt"]);
+});
+
+test("a descriptor it cannot act on stays unread, with no list naming it", () => {
+  /**
+   * This is the test that replaced a list of flavour words.
+   *
+   * None of these is enumerated anywhere. They stay unread because of two
+   * structural rules: an -y adjective whose stem is an ingredient is a claim
+   * about taste, and an edit-distance match has to change the word's length,
+   * because a typo drops a letter where a different word swaps one. "bitter"
+   * is one substitution from butter and "spicy" one from spice, and both were
+   * resolving before that rule existed.
+   */
+  for (const w of [
+    "bitter", "spicy", "savory", "tangy", "bland", "rich", "tasty",
+    "smoky", "zesty", "fruity", "nutty", "earthy", "floral",
+  ]) {
+    assert.equal(resolveIngredient(w), null, w);
+  }
+});
+
+test("a descriptor that is also a real ingredient word stays ambiguous", () => {
+  /**
+   * The honest limit of doing this structurally.
+   *
+   * "sour" is in 126 recipes -- every one of them writing "sour cream" -- so
+   * nothing about the string says it is an adjective rather than a thing. It
+   * resolves, and a reader asking for sour gets recipes with sour cream in
+   * them, which may or may not be what they meant.
+   *
+   * Separating the two needs to know that sour modifies cream rather than
+   * being an ingredient beside it, and that is part-of-speech information this
+   * app has no source for. The alternative was a hand-written list of flavour
+   * words, which would have caught sour and missed whatever came next -- so
+   * this is the trade, recorded rather than hidden, and the page does show
+   * what it read so the reader can see it.
+   */
+  assert.equal(resolveIngredient("sour"), "sour");
+  // "sharp" is the same case, from sharp cheddar.
+  assert.equal(resolveIngredient("sharp"), "sharp");
 });
