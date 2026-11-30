@@ -167,7 +167,7 @@ export function WhyThisOne({
             label={
               fit.missing.length === 0
                 ? `You have all ${fit.required} ingredients`
-                : `You have ${fit.have} of ${fit.required} — missing ${listed(fit.missing)}`
+                : `You have ${fit.have} of ${fit.required}. Missing ${listed(fit.missing)}`
             }
           />
         </ul>

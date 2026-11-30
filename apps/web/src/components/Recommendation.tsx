@@ -168,8 +168,17 @@ export function Recommendation({
                     <td className="py-1.5 pr-3">{i.raw_text}</td>
                     <td className="py-1.5 text-right tabular-nums text-ink-soft">
                       {/* null is not zero. An unconvertible ingredient has no
-                          weight; it must not read as weighing nothing. */}
-                      {i.grams === null ? "—" : `${i.grams} g`}
+                          weight; it must not read as weighing nothing.
+
+                          Said in words rather than as a dash. A dash in a
+                          column of numbers is a convention you have to already
+                          know, and it reads as a subtraction or a minus before
+                          it reads as an absence. */}
+                      {i.grams === null ? (
+                        <span className="whitespace-nowrap text-ink-faint">not given</span>
+                      ) : (
+                        `${i.grams} g`
+                      )}
                     </td>
                   </tr>
                 ))}
