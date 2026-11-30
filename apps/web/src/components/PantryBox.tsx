@@ -62,11 +62,31 @@ export function PantryBox({
 
   return (
     <div className="mt-3 rounded-2xl border-2 border-line bg-paper">
-      <p className="p-5 pb-0 text-sm text-ink-soft">
-        {have.length === 0
-          ? "Recipes you can make come first, then the ones you are one thing short of. Water and salt are assumed."
-          : `Using ${have.length} ingredient${have.length === 1 ? "" : "s"}. Recipes you can make come first.`}
-      </p>
+      {/* Clearing lives up here, beside the count it undoes, and not in the
+          footer with Apply.
+ 
+          The footer only exists while the list differs from what is applied, so
+          a reader who had finished adding -- the one most likely to want a
+          clean slate next time -- had nothing to clear with. Quiet styling
+          because emptying the list is the rarer intent of the two, and it is
+          one click from the thing it undoes either way. */}
+      <div className="flex items-start justify-between gap-3 p-5 pb-0">
+        <p className="text-sm text-ink-soft">
+          {have.length === 0
+            ? "Recipes you can make come first, then the ones you are one thing short of. Water and salt are assumed."
+            : `Using ${have.length} ingredient${have.length === 1 ? "" : "s"}. Recipes you can make come first.`}
+        </p>
+        {have.length > 0 && (
+          <button
+            type="button"
+            onClick={onClearAll}
+            className="-mt-1 flex-none rounded-full px-3 py-1.5 text-xs font-semibold
+                       text-clay-deep transition hover:bg-cream-deep"
+          >
+            Clear all
+          </button>
+        )}
+      </div>
 
       {/* What you said you have, each removing itself. */}
       {have.length > 0 && (
