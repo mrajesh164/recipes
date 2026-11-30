@@ -93,6 +93,7 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
   );
   const interpretation = interpret(resolved);
   const { items: pantryItems, add, remove, ready } = usePantry();
+  const [pantryOpen, setPantryOpen] = useState(true);
   const asked = query.trim().length > 0 && !interpretation.empty;
 
   // Naming a dish removes candidates rather than reordering them, so the
@@ -287,11 +288,32 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
           home page uses to say "a different thing starts here". */}
       <div className="dotted-rule mt-10" aria-hidden />
 
+      {/* The toggle sits on the heading, not inside the card, so hiding this
+          hides the section. It used to collapse the card's body and leave the
+          list of ingredients behind, which is the worst of both: the heading
+          promises a thing and a row of chips is what arrives. */}
       <section className="mt-6">
-        <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
-          Cooking from what you have
-        </h2>
-        <PantryBox items={pantryItems} ready={ready} onAdd={add} onRemove={remove} />
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
+            Cooking from what you have
+          </h2>
+          <button
+            type="button"
+            onClick={() => setPantryOpen((o) => !o)}
+            aria-expanded={pantryOpen}
+            className="-mr-2 flex-none rounded-full px-3 py-1.5 text-xs font-semibold
+                       text-clay-deep transition hover:bg-cream-deep"
+          >
+            {pantryOpen
+              ? "Hide"
+              : pantryItems && pantryItems.length > 0
+                ? `Show ${pantryItems.length}`
+                : "Show"}
+          </button>
+        </div>
+        {pantryOpen && (
+          <PantryBox items={pantryItems} ready={ready} onAdd={add} onRemove={remove} />
+        )}
       </section>
 
       {best && (

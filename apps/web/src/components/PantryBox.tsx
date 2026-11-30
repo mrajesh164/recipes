@@ -33,11 +33,10 @@ const COMMON = [
 /**
  * What you have in, as a list you keep rather than a query you retype.
  *
- * Collapsible, because the two states want different things from the page: an
- * empty pantry needs the input and the suggestions, and a full one mostly
- * needs to be out of the way while you read the answers it produced. Open by
- * default -- it is a section with a heading now, not a footnote, and hiding it
- * by default was the mistake it is a section to fix.
+ * The collapsing lives in Picker, next to the section heading, because hiding
+ * this should hide the whole section rather than the input while leaving the
+ * list behind. Half-hidden is worse than either: the heading promises a thing
+ * and a row of chips is what arrives.
  */
 export function PantryBox({
   items,
@@ -50,33 +49,19 @@ export function PantryBox({
   onAdd: (item: string) => void;
   onRemove: (item: string) => void;
 }) {
-  const [open, setOpen] = useState(true);
   const [draft, setDraft] = useState("");
   const have = items ?? [];
   const suggestions = COMMON.filter((c) => !have.includes(c));
 
   return (
     <div className="mt-3 rounded-2xl border-2 border-line bg-paper">
-      <div className="flex items-start justify-between gap-4 p-5 pb-0">
-        <p className="text-sm text-ink-soft">
-          {have.length === 0
-            ? "Recipes you can make come first, then the ones you are one thing short of. Water and salt are assumed."
-            : `Using ${have.length} ingredient${have.length === 1 ? "" : "s"}. Recipes you can make come first.`}
-        </p>
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          className="-mr-2 -mt-1 flex-none rounded-full px-3 py-2 text-xs font-semibold
-                     text-clay-deep transition hover:bg-cream-deep"
-        >
-          {open ? "Hide" : "Edit"}
-        </button>
-      </div>
+      <p className="p-5 pb-0 text-sm text-ink-soft">
+        {have.length === 0
+          ? "Recipes you can make come first, then the ones you are one thing short of. Water and salt are assumed."
+          : `Using ${have.length} ingredient${have.length === 1 ? "" : "s"}. Recipes you can make come first.`}
+      </p>
 
-      {/* The list stays visible when collapsed. Hiding what you said you have
-          along with the means of changing it would leave the ranking explained
-          by nothing on screen. */}
+      {/* What you said you have, each removing itself. */}
       {have.length > 0 && (
         <ul className="flex flex-wrap gap-2 px-5 pt-4">
           {have.map((item) => (
@@ -98,8 +83,7 @@ export function PantryBox({
         </ul>
       )}
 
-      {open && (
-        <div className="px-5 pb-5">
+      <div className="px-5 pb-5">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -155,8 +139,7 @@ export function PantryBox({
               Type several at once if you like, separated by commas.
             </p>
           )}
-        </div>
-      )}
+      </div>
     </div>
   );
 }
