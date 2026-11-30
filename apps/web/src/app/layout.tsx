@@ -49,7 +49,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="sprinkled">
             <div className="scallop" aria-hidden />
 
-            <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-4">
+            {/* flex-wrap, because signed in this header holds four pills and
+                the account button, and at 390px they come to 391px inside a
+                342px measure. Unwrapped that was 44px of horizontal scroll on
+                every signed-in page -- the whole core task -- which is the
+                "feels unsturdy" complaint in its worst form: the page itself
+                slides sideways under your thumb.
+
+                Wrapping rather than shortening the labels or hiding a
+                destination. "Find a recipe" is called what the page does on
+                purpose, abbreviating it to "Find" on the one device where
+                nobody can hover for a tooltip gives up the clearest thing
+                about it, and a header that drops a link on small screens
+                hides the app from the reader most likely to be new to it. Two
+                rows costs 52px of chrome and keeps all four. */}
+            <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
             {/* Its own boundary. usePathname is a dynamic read, and with
                 Cache Components a dynamic read outside a boundary fails the
                 prerender of every statically rendered route, which here meant
@@ -66,7 +80,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {/* Pills, not bare links. On an opaque header these would read as
                 navigation on their own; on the sprinkled background they read
                 as text floating over a pattern until the cursor finds them. */}
-            <nav className="flex min-h-[2.5rem] items-center gap-2">
+            <nav className="flex min-h-[2.5rem] flex-wrap items-center gap-2">
               <Suspense fallback={<span className="h-10" aria-hidden />}>
               <Show when="signed-in">
                 {/* Secondary to the task on the home page, deliberately. */}
