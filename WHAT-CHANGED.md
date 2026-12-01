@@ -4,7 +4,7 @@ The Perfect Batch · Design, Build, Ship · MPCS 51238 · 1 December 2026
 
 Live: recipes-tan-nine.vercel.app · Source: github.com/mrajesh164/recipes
 
-211 commits since the v1 submission. The order below is the order the work
+210 commits since the v1 submission. The order below is the order the work
 happened in, and that order was itself the main decision.
 
 ---
@@ -146,7 +146,7 @@ by something visible on the screen.
   say so with a "weaker guess" note.
 - **169 photographs bypass Vercel's image optimiser**, because those three hosts
   refuse its datacentre IPs. Found by testing every image, not by noticing.
-- **206 of 211 commits went straight to main.** CI runs the secret scan, the
+- **209 of 210 commits went straight to main.** CI runs the secret scan, the
   typecheck and the 191 tests on every push, but the slice-0 promise that every
   slice would arrive as a pull request closing an issue is not true. This is the
   clearest gap between the plan and the work.
