@@ -274,3 +274,21 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/**
+ * One focus ring, in the app's own colour.
+ *
+ * Every control was falling back to the browser's default, which on Chrome is
+ * a blue halo -- the one colour in the palette that is not in the palette. It
+ * read as an error state on a page of clay and cream, and it was the first
+ * thing a reader saw after pressing anything.
+ *
+ * :where() so the specificity is zero: a component that wants its own focus
+ * treatment overrides this without a fight, and everything else inherits it.
+ * outline rather than a ring, so it follows the border radius of pills and
+ * cards alike without each one opting in.
+ */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--clay-deep);
+  outline-offset: 2px;
+}
