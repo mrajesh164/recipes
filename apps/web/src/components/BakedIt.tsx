@@ -43,7 +43,13 @@ export function BakedIt({
  * asked, and the answer stopped standing out from the alternatives. Collapsed,
  * a glance down the list reads as answers rather than as a column of choices.
  *
- * Three states, three explicit answers. No toggles.
+ * Three states, three explicit answers, and nothing else in the row.
+ *
+ * Clear and Cancel both went. Clear because it was a verb among nouns; Cancel
+ * because the answer you already have is shown filled, so pressing it writes
+ * the same value and closes the row -- backing out needs no button of its own.
+ *
+ * No toggles.
    *
    * Pressing "Not for me" when it was already "not for me" used to withdraw
    * the verdict and put the recipe back to untried. Nothing said so, nothing
@@ -96,42 +102,19 @@ export function BakedIt({
         </span>
         {choice(true, "Liked it", verdict === true, "border-sage-deep bg-sage-deep text-paper")}
         {choice(false, "Not for me", verdict === false, "border-line bg-cream-deep text-ink")}
-        {/* "Clear", not "Haven't tried".
+        {/* The third answer, a peer of the other two rather than a verb.
  
-            Same action, and the word is the whole difference. "Haven't tried"
-            names a state, so choosing it sets up an expectation that the
-            button stays selected -- and in a control that collapses, it cannot:
-            the answer goes back to none, the row goes back to asking, and the
-            button you just pressed is gone. That reads as the button vanishing
-            rather than as the answer clearing. "Clear" describes the act
-            instead of the destination, so landing back on the question is
-            exactly what it led you to expect.
+            It was briefly "Clear", on the reasoning that a state name promises
+            a selection a collapsing control cannot keep. True, and it cost more
+            than it bought: "Clear" is a different kind of word from "Liked it"
+            and "Not for me", so the row read as two answers and a command, and
+            the filter above calls this same state "Not tried" with no verb
+            anywhere near it. One vocabulary wins.
 
-            Quiet, and last, because withdrawing an answer is the rarest of the
-            three things to do here. */}
-        {editing && (
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => {
-              onSet(null);
-              setEditing(false);
-            }}
-            className="rounded-full px-2 py-1.5 text-xs font-semibold text-clay-deep
-                       transition hover:bg-cream-deep disabled:opacity-50"
-          >
-            Clear
-          </button>
-        )}
-        {editing && (
-          <button
-            type="button"
-            onClick={() => setEditing(false)}
-            className="rounded-full px-2 py-1.5 text-xs text-ink-faint hover:text-ink"
-          >
-            Cancel
-          </button>
-        )}
+            Choosing it lands back on the question, because with no answer there
+            is nothing to collapse to. That is the honest shape of having no
+            opinion rather than a button disappearing. */}
+        {editing && choice(null, "Haven\u2019t tried", false, "")}
       </div>
     );
   }
