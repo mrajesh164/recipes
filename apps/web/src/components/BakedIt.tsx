@@ -64,7 +64,9 @@ export function BakedIt({
    * absence of one. It is the only route back, which is the answer to "when
    * does something go back to Not tried".
    */
-  const choosing = verdict === null || editing;
+  // Only editing opens the row. Having no opinion collapses to a chip like
+  // the other two, rather than leaving the question on screen.
+  const choosing = editing;
 
   const choice = (
     value: boolean | null,
@@ -121,13 +123,27 @@ export function BakedIt({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {/* All three states look the same shape: a chip and a Change.
+ 
+          Having no opinion used to be the one state with no chip, so choosing
+          "Haven't tried" left the question on screen where the other two
+          answers left a statement -- the same press landing somewhere that
+          looked like nothing had happened. It is a state like the others and
+          now reads like one.
+
+          Outlined rather than filled, because there is nothing recorded to
+          colour in: an empty chip for an empty answer. */}
       <span
         className={[
           "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold",
-          verdict ? "bg-sage-deep text-paper" : "bg-cream-deep text-ink-soft",
+          verdict === true
+            ? "bg-sage-deep text-paper"
+            : verdict === false
+              ? "bg-cream-deep text-ink-soft"
+              : "border border-line text-ink-faint",
         ].join(" ")}
       >
-        {verdict ? "You liked this" : "Not for you"}
+        {verdict === true ? "You liked this" : verdict === false ? "Not for you" : "Not tried yet"}
       </span>
       <button
         type="button"
