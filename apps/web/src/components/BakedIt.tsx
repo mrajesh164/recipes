@@ -1,24 +1,28 @@
 "use client";
 
-import { useState } from "react";
-
 /**
  * Did it work, once you actually made it.
  *
  * Every other control in this app is about choosing a recipe. This one is the
  * only one that reports back on one, which is why it gets its own row rather
- * than a place in the action bar: Open and Remove are things you do to a
- * saved recipe, and this is an answer to a question the app is asking you.
- * Sitting it beside them would make it look like a third way to act on the
- * card.
+ * than a place in the action bar: Open and Remove are things you do to a saved
+ * recipe, and this is an answer to a question the app is asking you.
  *
  * It only appears on the saved list. A recommendation you are looking at for
  * the first time has not been baked, so asking there would collect answers
  * about recipes nobody made, which is worse than collecting none.
  *
- * Nothing in the ranking reads this yet, and the copy does not imply it does.
- * Promising "we'll use this to pick better next time" before anything does
- * would be the one kind of dishonesty this app has otherwise avoided.
+ * Nothing in the ranking reads this. The copy does not imply it does.
+ *
+ * Three buttons, always all three, with the current answer filled -- the same
+ * shape as the filter above, which also shows every state at once and fills
+ * the one you are on. It went through two worse versions first. The answer
+ * used to collapse to a chip with a Change beside it, which hid the other two
+ * answers behind a second press; then Change opened a menu where "Haven't
+ * tried" existed only while the menu was open, so choosing it made the button
+ * that chose it vanish while the question it answered stayed on screen. Both
+ * were modes, and a three-state answer does not need a mode: it needs three
+ * buttons.
  */
 export function BakedIt({
   verdict,
@@ -31,98 +35,44 @@ export function BakedIt({
   /** While the verdicts are still loading. */
   disabled?: boolean;
 }) {
-  // Answered rows collapse to the answer, with a way back. Leaving both
-  // buttons up after a choice made the card look like it was still asking,
-  // and on a list of twenty that is twenty open questions.
-  const [editing, setEditing] = useState(false);
-  /**
-   * Three states, three explicit answers. No toggles.
-   *
-   * Pressing "Not for me" when it was already "not for me" used to withdraw
-   * the verdict and put the recipe back to untried. Nothing said so, nothing
-   * looked different, and pressing an answer twice is what somebody does when
-   * they are not sure the first press registered. The punishment for checking
-   * was losing the answer -- and on a list where the filter row only exists
-   * while a verdict does, the whole row of chips vanished with it.
-   *
-   * So setting is setting: a press writes the value on the button, every time.
-   * Going back to untried has its own button, in the menu you reach through
-   * Change, because "I have not baked this" is a real answer and not the
-   * absence of one. It is the only route back, which is the answer to "when
-   * does something go back to Not tried".
-   */
-  const choosing = verdict === null || editing;
-
-  const choice = (
-    value: boolean | null,
-    label: string,
-    selected: boolean,
-    tone: string,
-  ) => (
-    <button
-      type="button"
-      disabled={disabled}
-      aria-pressed={selected}
-      onClick={() => {
-        onSet(value);
-        setEditing(false);
-      }}
-      className={[
-        "rounded-full border-2 px-3 py-1.5 text-xs font-semibold transition",
-        "disabled:opacity-50",
-        // The current answer is filled, in the same colour its resting chip
-        // uses. Before this it carried aria-pressed and nothing else, so a
-        // screen reader knew which one was chosen and a sighted reader did
-        // not: two identical buttons, one of them already true.
-        selected ? tone : "border-line bg-paper hover:bg-cream-deep",
-      ].join(" ")}
-    >
-      {label}
-    </button>
-  );
-
-  if (choosing) {
-    return (
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink-faint">
-          Baked it?
-        </span>
-        {choice(true, "Liked it", verdict === true, "border-sage-deep bg-sage-deep text-paper")}
-        {choice(false, "Not for me", verdict === false, "border-line bg-cream-deep text-ink")}
-        {/* Only offered while changing an answer. With no verdict this is
-            already the state you are in, so a button for it would do nothing. */}
-        {editing && choice(null, "Haven\u2019t tried", false, "")}
-        {editing && (
-          <button
-            type="button"
-            onClick={() => setEditing(false)}
-            className="rounded-full px-2 py-1.5 text-xs text-ink-faint hover:text-ink"
-          >
-            Cancel
-          </button>
-        )}
-      </div>
-    );
-  }
+  const choices: { value: boolean | null; label: string }[] = [
+    { value: true, label: "Liked it" },
+    { value: false, label: "Not for me" },
+    { value: null, label: "Haven’t tried" },
+  ];
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span
-        className={[
-          "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold",
-          verdict ? "bg-sage-deep text-paper" : "bg-cream-deep text-ink-soft",
-        ].join(" ")}
-      >
-        {verdict ? "You liked this" : "Not for you"}
+      <span className="mr-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink-faint">
+        Baked it?
       </span>
-      <button
-        type="button"
-        onClick={() => setEditing(true)}
-        className="rounded-full px-2 py-1.5 text-xs font-semibold text-clay-deep
-                   transition hover:bg-cream-deep"
-      >
-        Change
-      </button>
+      {choices.map((c) => {
+        const selected = verdict === c.value;
+        return (
+          <button
+            key={c.label}
+            type="button"
+            disabled={disabled}
+            aria-pressed={selected}
+            // A press writes the value on the button, every time. No toggling:
+            // pressing the answer you are already on used to withdraw it, which
+            // punished anybody who pressed twice to check the first one took.
+            onClick={() => onSet(c.value)}
+            className={[
+              "rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+              "disabled:opacity-50",
+              // The filter's own selected style, because this is the same kind
+              // of statement about the same three states and a second
+              // treatment would be a second thing to learn.
+              selected
+                ? "border-clay-deep bg-clay-deep text-paper"
+                : "border-line bg-paper text-ink-soft hover:border-pink-deep hover:text-ink",
+            ].join(" ")}
+          >
+            {c.label}
+          </button>
+        );
+      })}
     </div>
   );
 }
