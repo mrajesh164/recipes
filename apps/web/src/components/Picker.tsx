@@ -300,11 +300,22 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
 
               Lower case and ink-faint so it reads as an aside on the heading
               and not as a second heading of its own. */}
-          <h2 className="flex items-baseline gap-2 text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
-            1. Add what you have
-            <span className="font-semibold normal-case tracking-normal text-ink-faint">
-              optional
-            </span>
+          {/* The number becomes a mark rather than a character.
+ 
+              As "1." in the same faint small caps as the words, it was part of
+              the sentence and the whole line floated on the cream with nothing
+              to anchor it. A filled circle gives the step a place to start and
+              makes two sections read as two steps at a glance, before anything
+              is read. The words go from ink-faint to ink for the same reason:
+              these are the only headings on the page and they were the
+              quietest text on it.
+
+              "optional" is gone from the heading by request. Nothing states
+              the step is skippable now; what implies it is that the section
+              arrives collapsed and Find a recipe works without it. */}
+          <h2 className="flex items-center gap-2.5">
+            <span className="inline-grid h-6 w-6 flex-none place-items-center rounded-full bg-clay-deep text-[0.7rem] font-bold text-paper">1</span>
+            <span className="text-sm font-bold uppercase tracking-[0.14em] text-ink">Add what you have</span>
           </h2>
           <button
             type="button"
@@ -375,8 +386,11 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
             alternatives, a sequence, or both halves of one form. "1" and "2"
             answer that before the words do, and "optional" on the second says
             the sequence can stop after the first. */}
-        <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
-          <label htmlFor="q">2. Describe what you want</label>
+        <h2 className="flex items-center gap-2.5">
+          <span className="inline-grid h-6 w-6 flex-none place-items-center rounded-full bg-clay-deep text-[0.7rem] font-bold text-paper" aria-hidden>2</span>
+          <label htmlFor="q" className="text-sm font-bold uppercase tracking-[0.14em] text-ink">
+            Describe what you want
+          </label>
         </h2>
       {/* One submit for the whole page.
  
