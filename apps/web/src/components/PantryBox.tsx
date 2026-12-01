@@ -133,7 +133,18 @@ export function PantryBox({
                            px-3 py-1.5 text-sm text-ink transition hover:brightness-95"
               >
                 {item}
-                <span aria-hidden className="text-ink-faint group-hover:text-clay-deep">
+                {/* ink-soft, not ink-faint.
+ 
+                    This chip is the one place in the app that puts ink-faint on
+                    cream-deep, and that pairing computes 4.48:1 -- the only
+                    app-authored colour value anywhere under AA, by 0.02. The
+                    glyph is aria-hidden and the button is labelled "Remove
+                    <item>", so a screen reader never meets it and the rule
+                    arguably does not apply; but "it is decorative" is an
+                    argument, and 6.19:1 is not needing one. It also makes the
+                    way to remove an ingredient slightly easier to see, which
+                    is the direction this section has been going all day. */}
+                <span aria-hidden className="text-ink-soft group-hover:text-clay-deep">
                   ×
                 </span>
               </button>
