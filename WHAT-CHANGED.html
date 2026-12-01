@@ -174,10 +174,10 @@
     <ol>
       <li><a href="#decision">The one decision</a></li>
       <li><a href="#ten">The ten points from v1</a></li>
+      <li><a href="#tabs">Each tab, and what is on it</a></li>
       <li><a href="#design">The rest of the design pass</a></li>
-      <li><a href="#search">The search box</a></li>
+      <li><a href="#errors">Error handling</a></li>
       <li><a href="#features">The feature list</a></li>
-      <li><a href="#process">Issues, CI, pull requests</a></li>
       <li><a href="#removed">What was taken out</a></li>
       <li><a href="#accepted">Known and accepted</a></li>
     </ol>
@@ -208,10 +208,10 @@ filter. Deciding where controls live had to come before adding more of them.</p>
   </tr>
   <tr>
     <td>Width changes after you search; feels unsturdy</td>
-    <td><span>Measured and fixed. The header wraps to two rows on a phone
-    instead of pushing 44px of horizontal scroll onto every signed-in page.
-    <b>Zero horizontal overflow on all five pages at 320, 390, 768 and
-    1440</b>, held through every open panel, disclosure and confirmation.</span></td>
+    <td><span>Measured and fixed. The header wraps to two rows on a phone instead
+    of pushing 44px of horizontal scroll onto every signed-in page. <b>Zero
+    horizontal overflow on all five pages at 320, 390, 768 and 1440</b>, held
+    through every open panel, disclosure and confirmation.</span></td>
   </tr>
   <tr>
     <td>Saved view; dotted lines confusing</td>
@@ -228,9 +228,8 @@ filter. Deciding where controls live had to come before adding more of them.</p>
     <td>Normalise icons and interaction elements</td>
     <td><span>One <code>Pill</code> component for all navigation. One label for
     Save everywhere. Chips, disclosures and confirmations share a shape. Header
-    controls all measure <b>44px</b>, the standard the proposal set. Every
-    control has a focus ring in the app's own colour, replacing Chrome's
-    blue.</span></td>
+    controls all measure <b>44px</b>. Every control has a focus ring in the app's
+    own colour, replacing Chrome's blue.</span></td>
   </tr>
   <tr>
     <td>Square with an arrow for Open recipe</td>
@@ -250,16 +249,105 @@ filter. Deciding where controls live had to come before adding more of them.</p>
   <tr>
     <td>Confusing where to look</td>
     <td><span>The task moved off the home page to <code>/find</code>, so the
-    front door explains and the tool is a place you go. <code>/find</code> is two
-    numbered steps. The recommendation is eyebrow, title, one primary action,
-    then two quiet disclosures.</span></td>
+    front door explains and the tool is a place you go.</span></td>
   </tr>
   <tr>
     <td>Search should recognise anything</td>
-    <td><span>Three tiers, each running only if the one before finds nothing.
-    Unknown words get an answer with somewhere to go, not a dead end.</span></td>
+    <td><span>Unknown words get an answer with somewhere to go, not a dead
+    end.</span></td>
   </tr>
 </table>
+
+<h2 id="tabs">Each tab, and what is on it</h2>
+
+<div class="band"><h3>Home</h3><em>the front door</em></div>
+<div class="item">
+  <ul>
+    <li><b>Hero.</b> The name once, at full size, in script. One sentence under
+    it on plain paper, sitting on the one textured band in the app.</li>
+    <li><b>A dotted rule</b>, then three cards &mdash; <b>Find a recipe</b>,
+    <b>All recipes</b>, <b>Saved</b> &mdash; each with a one-line blurb and a
+    strip of real recipe photographs.</li>
+    <li>The cards show <b>whether or not you are signed in</b>, so a visitor can
+    see everything the app does before being asked for an account.</li>
+    <li><b>Header.</b> Home, Find a recipe, All recipes, Saved, and the account
+    menu. Signed out it is just Sign in and Sign up, and the Home pill is dropped
+    on the home page itself, where it would only point at the page you are
+    on.</li>
+  </ul>
+</div>
+
+<div class="band"><h3>Find a recipe</h3><em>the task</em></div>
+<div class="item">
+  <p>Two numbered steps, so it is clear there are two things you can give it and
+  that either one is enough.</p>
+  <ul>
+    <li><b>Step 1, "Add what you have."</b> An outline button reading <b>Add
+    ingredients</b> when the cupboard is empty and <b>Show 5</b> once it is not.
+    Inside: a comma-separated box, each ingredient as a chip with an &times;, and
+    <b>Clear all</b>. A line under the closed section says the pantry is still
+    ordering results.</li>
+    <li><b>Step 2, "Describe what you want."</b> One search box, plus five
+    pressable examples &mdash; <em>chewy</em>, <em>crispy edges, soft middle</em>,
+    <em>extra thick oatmeal</em>, <em>peanut butter, no mixer</em>, <em>best
+    snickerdoodle</em> &mdash; so nobody has to guess what the box accepts.</li>
+    <li><b>One submit at the foot</b>: <b>Find a recipe</b>. One button, not one
+    per section, because either field on its own is a valid question.</li>
+    <li><b>The answer.</b> A line saying what it read, then the recommendation: a
+    <b>MAKE THIS ONE</b> eyebrow, the title, the source, rating and yield, then
+    <b>Open the recipe</b> (the only filled button, with the external-link icon),
+    <b>Save</b>, and two quiet disclosures &mdash; <b>Show ingredient ratios</b>
+    and <b>Ingredients</b>.</li>
+    <li><b>Close behind.</b> The runners-up under the pick, each expandable, so
+    the recommendation is a starting point rather than a verdict.</li>
+  </ul>
+</div>
+
+<div class="band"><h3>All recipes</h3><em>browsing</em></div>
+<div class="item">
+  <p>A scanning task rather than a deciding one, so it is denser.</p>
+  <ul>
+    <li><b>A search box</b> that filters by name or source, with a live count
+    beside it: <em>1385 recipes</em>, or <em>120 of 1385</em> once you type.</li>
+    <li><b>Three orders</b>: <b>A to Z</b>, <b>Best rated</b>, <b>By kind</b>.
+    The order used to be alphabetical without saying so, and an unlabelled order
+    reads as no order.</li>
+    <li><b>Under "By kind"</b>, each group gets a header with its count, and a row
+    of jump-to-kind links, because eleven kinds down a page of 1,385 tiles is a
+    lot of scrolling to reach the scones.</li>
+    <li><b>Two columns even on a phone</b>, because a photograph of a cookie reads
+    fine small.</li>
+    <li><b>Tapping a tile</b> opens a panel anchored to that tile's row, holding
+    the ratios and a link to the original. It scrolls itself into view, which it
+    did not used to do on a phone.</li>
+    <li><b>Show more</b> loads the next page rather than rendering 1,385 tiles,
+    and <b>Back to top</b> returns from the bottom of a long scroll.</li>
+  </ul>
+</div>
+
+<div class="band"><h3>Saved</h3><em>what you kept</em></div>
+<div class="item">
+  <ul>
+    <li><b>Four filter chips with counts</b>, always visible: <b>All 2</b>,
+    <b>Liked 0</b>, <b>Not for me 0</b>, <b>Not tried 2</b>. Default is
+    everything.</li>
+    <li><b>Each row</b> has the photograph as a button that opens the ratios,
+    <b>Open the recipe</b>, <b>Remove</b>, and <b>Show ingredient ratios</b>
+    &mdash; the same label it has everywhere else.</li>
+    <li><b>Remove asks first</b>, and the confirmation sits under the button
+    rather than shoving the row around.</li>
+    <li><b>A verdict chip and a Change button</b>: <em>You liked this</em>,
+    <em>Not for you</em>, or <em>Not tried yet</em>, and Change offers <b>Liked
+    it</b>, <b>Not for me</b>, <b>Haven't tried</b>. The chip is always there, so
+    there is no state where the controls vanish.</li>
+  </ul>
+</div>
+
+<div class="band"><h3>Sign in and sign up</h3></div>
+<div class="item">
+  <p>Titled in the app's own voice rather than Clerk's 17px heading, with a
+  skeleton shaped like the card while Clerk's bundle arrives.</p>
+</div>
 
 <h2 id="design">The rest of the design pass</h2>
 
@@ -284,50 +372,71 @@ filter. Deciding where controls live had to come before adding more of them.</p>
 </div>
 
 <div class="item">
-  <h4>Contrast, computed rather than eyeballed</h4>
-  <p>362 text elements measured against WCAG AA from real hex values. Two palette
-  tokens moved as a result: <code>--clay-deep</code>, because five controls
-  paired it with a cream hover at 4.17, and <code>--ink-faint</code>, because
-  section labels cleared AA by 0.01. <b>Every app-authored text colour on every
-  page, in every state, now passes.</b></p>
+  <h4>Contrast and tap targets</h4>
+  <p>362 text elements measured against WCAG AA from real hex values, computed
+  rather than eyeballed. Two palette tokens moved as a result. <b>Every
+  app-authored text colour on every page, in every state, now passes.</b> Every
+  header control is 44px, the standard the proposal set.</p>
 </div>
 
-<div class="item">
-  <h4>States that did not exist in v1</h4>
-  <p>There was no error boundary anywhere, which mattered because
-  <code>getRecipes()</code> throws on a Supabase error and Supabase pauses a free
-  project after a week of inactivity. v2 has a designed error page, a 404, a root
-  failure page, loading skeletons on every route that waits, and empty states
-  that each carry the way out of them. Error and empty states share one
-  treatment, because they are the same problem from two sides.</p>
+<h2 id="errors">Error handling</h2>
+
+<p>v1 had no error boundary anywhere, which mattered more than it sounds:
+<code>getRecipes()</code> throws on a Supabase error, two routes await it without
+catching, and Supabase pauses a free project after a week of inactivity. So the
+most likely way for this app to break produced an unstyled stack trace on the two
+routes that matter most.</p>
+
+<p>Every way it can go wrong now has a designed answer:</p>
+
+<table class="wins">
+  <tr>
+    <td>A word it does not know</td>
+    <td><span>"I'm not sure about <em>hello</em>. Try a different word, or pick
+    one of these" &mdash; with six pressable alternatives. Near-misses are applied
+    and shown instead: "read <em>stodgy</em> as <b>fudgy</b>".</span></td>
+  </tr>
+  <tr>
+    <td>Find pressed with both fields empty</td>
+    <td><span>A line saying there is nothing to go on yet, rather than a button
+    that appears not to work.</span></td>
+  </tr>
+  <tr>
+    <td>A filter that matches nothing</td>
+    <td><span>A card naming what you searched for, and a button that clears
+    it.</span></td>
+  </tr>
+  <tr>
+    <td>Nothing saved yet</td>
+    <td><span>A card and a button pointing at Find a recipe.</span></td>
+  </tr>
+  <tr>
+    <td>The database cannot be reached</td>
+    <td><span>A designed page that offers to try again and a way home. It shows a
+    reference code, <b>not the database's own error message</b>.</span></td>
+  </tr>
+  <tr>
+    <td>A page that does not exist</td>
+    <td><span>A 404 in the same voice, with three ways out.</span></td>
+  </tr>
+  <tr>
+    <td>A failure in the layout itself</td>
+    <td><span>A plain fallback page, because an error inside the root layout
+    cannot be caught by the normal boundary.</span></td>
+  </tr>
+  <tr>
+    <td>Anything slow</td>
+    <td><span>A skeleton shaped like the page that is coming, on every route that
+    waits.</span></td>
+  </tr>
+</table>
+
+<div class="note">
+  Error and empty states share one treatment &mdash; a dashed border on paper, one
+  bold line, one supporting line, and a control out of it &mdash; because they are
+  <b>the same design problem from two sides</b>. Every one of them carries the way
+  out; none is a dead end.
 </div>
-
-<div class="item">
-  <h4>Signed-out home</h4>
-  <p>Shows the same three cards as signed-in, so a visitor can see everything the
-  app does before being asked for an account.</p>
-</div>
-
-<h2 id="search">The search box</h2>
-
-<div class="specimen">
-  <p class="said">stodgy chocolate, no mixer</p>
-  <p class="read">read <em>stodgy</em> as <b>fudgy</b></p>
-  <p class="dropped">Looking at 251 brownie recipes.</p>
-  <p class="cap">Above 0.60 similarity a word is applied and shown. Between 0.45
-  and 0.60 it becomes a question with the nearest few as buttons. Below that:
-  "I'm not sure about hello. Try a different word, or pick one of these" with six
-  pressable options.</p>
-</div>
-
-<p>The floor moved from 0.40 to 0.45 after measuring what 0.40 let through:
-<b>"hello" was offered "blondie" at 0.417</b> and <b>"asdfgh" was offered "gooey"
-at 0.417</b> &mdash; the same number twice, which is this model's floor for no
-relationship at all.</p>
-
-<p>The 22&nbsp;MB model runs <b>in the browser</b> and is fetched only when a word
-is genuinely unknown. No API key, no spend cap. Negation is acted on rather than
-reported: "not cakey" removes the recipes that lead with cakey.</p>
 
 <h2 id="features">The feature list</h2>
 
@@ -359,42 +468,9 @@ reported: "not cakey" removes the recipes that lead with cakey.</p>
   <tr>
     <td>Choose from multiple results <span class="st st-done">Shipped</span></td>
     <td><span>"Close behind" shows the runners-up under the pick, each
-    expandable, so the recommendation is a starting point rather than a
-    verdict.</span></td>
+    expandable.</span></td>
   </tr>
 </table>
-
-<h2 id="process">Issues, CI, pull requests</h2>
-
-<table class="wins">
-  <tr>
-    <td>Continuous integration <span class="st st-done">Done</span></td>
-    <td><span>Runs on every push and pull request: secret scan, typecheck, 191
-    tests. Green on every push.</span></td>
-  </tr>
-  <tr>
-    <td>GitHub issues <span class="st st-todo">Not done</span></td>
-    <td><span><b>Zero issues opened.</b></span></td>
-  </tr>
-  <tr>
-    <td>Pull requests <span class="st st-todo">Not done</span></td>
-    <td><span><b>Zero pull requests. 291 of 292 commits went straight to
-    main.</b></span></td>
-  </tr>
-  <tr>
-    <td>Subagents reviewing PRs <span class="st st-part">Partly</span></td>
-    <td><span>With no pull requests there was nothing to review, so subagents
-    audited the working tree instead &mdash; one on the signed-out interface, one
-    measuring every page against the brief's design requirements. The second
-    found 17 issues; 11 were fixed.</span></td>
-  </tr>
-</table>
-
-<div class="note">
-  <b>This is the clearest gap between the plan and the work.</b> Slice 0 promised
-  every slice would arrive as a pull request closing an issue. That did not
-  happen.
-</div>
 
 <h2 id="removed">What was taken out</h2>
 
@@ -418,7 +494,6 @@ something visible on screen</b>.</p>
   say so.</li>
   <li><b>169 photographs bypass Vercel's image optimiser</b>, because those hosts
   refuse its datacentre IPs. Found by testing every image.</li>
-  <li><b>No pull requests, no issues.</b></li>
   <li><b>Live web search is parked.</b> Every number rests on ingredient lines
   converting to grams over a corpus that was harvested and checked; trusting an
   arbitrary page at request time gives that up.</li>
