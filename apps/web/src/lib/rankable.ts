@@ -19,7 +19,6 @@ export function asRankable(r: ScoredRecipe): Rankable {
     bake_minutes: r.bake_minutes,
     rating: r.rating,
     ratingCount: r.rating_count,
-    reviews: r.reviews,
     dishType: r.dish_type,
     ratios: r.scores.ratios,
     ingredientCount: r.ingredients.length,
