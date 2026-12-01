@@ -15,11 +15,12 @@ export default async function Page() {
           job from the browse page, where there is nothing to compare against
           yet and no pick to justify. What a tile actually opens is the ratios
           and a way through to the source, so the line names both and stops.
-          Not "ingredient details": the panel has no ingredient list, only the
-          three ratio bars, and promising a list would be a small lie. */}
+          "Ingredient details" names the ratio bars, which is what the panel
+          holds: how much butter, brown sugar and sugar this recipe uses
+          against the others. Not an ingredient list, which it does not have;
+          the wording is the reader's, chosen over mine after I raised that. */}
       <p className="mt-3 max-w-prose text-sm text-ink-soft">
-        Every one is a real published recipe. Click one for its ratios and a
-        link to the original.
+        Click a recipe for its ingredient details and a link to the original.
       </p>
 
       <div className="mt-8">
