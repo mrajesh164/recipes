@@ -276,10 +276,91 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
           you type was the sixth thing you came to. */}
       <p className="mt-3 text-base text-ink">
         <span className="font-bold">{recipes.length}</span> recipes in the jar.
-        Describe what you want, and optionally what you have, and find a
+        Add what you have if you like, describe what you want, and find a
         recipe!
       </p>
 
+      <section className="mt-6">
+        <div className="flex items-baseline justify-between gap-4">
+          {/* "And", not "Or". They combine, and the code has always combined
+              them: a query filters the pool and sets the order, and the pantry
+              adds a nudge on top of that score. "Or" told the reader they had
+              to choose, which is both wrong and the more confusing of the two
+              readings -- it makes the second section look like a different
+              tool rather than more of the same question. */}
+          {/* The word "optional", on the heading, in lower case beside it.
+ 
+              Two headings in the same uppercase treatment said these were two
+              things to fill in. Collapsing the section and saying "And" fixed
+              the order and the relationship but not the obligation: a reader
+              could still think the box above was half a form. The marker is
+              the cheapest possible answer and the only one that cannot be
+              misread -- it is the word itself, next to the thing it applies
+              to, rather than a visual hint the reader has to interpret.
+
+              Lower case and ink-faint so it reads as an aside on the heading
+              and not as a second heading of its own. */}
+          <h2 className="flex items-baseline gap-2 text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
+            1. Add what you have
+            <span className="font-semibold normal-case tracking-normal text-ink-faint">
+              optional
+            </span>
+          </h2>
+          <button
+            type="button"
+            onClick={() => setPantryOpen((o) => !o)}
+            aria-expanded={pantryOpen}
+            className="-mr-2 flex-none rounded-full px-3 py-1.5 text-xs font-semibold
+                       text-clay-deep transition hover:bg-cream-deep"
+          >
+            {pantryOpen
+              ? "Hide"
+              : (pantryItems?.length ?? 0) > 0
+                ? `Show ${pantryItems!.length}`
+                : "Show"}
+          </button>
+        </div>
+
+        {/* What the closed section is doing, said rather than implied.
+ 
+            A collapsed pantry still orders the results, so leaving nothing but
+            a heading and a "Show 5" would mean the ranking was being moved by
+            something the reader cannot see -- the same fault as a scoring
+            bonus with no visible reason behind it. With nothing in it, the line
+            is the invitation instead. */}
+        {!pantryOpen && (
+          <p className="mt-2 text-sm text-ink-soft">
+            {/* Counted off the list, not off what the ranking last used.
+ 
+                Reading it from `applied` meant Clear all emptied the chips and
+                left the line saying "Using 5 ingredients" -- defensible, since
+                the ranking really was still using five, and useless, because
+                the five it named were no longer on screen to point at. A line
+                under a list should describe that list. */}
+            {pantrySummary(pantryItems?.length ?? 0, asked)}
+          </p>
+        )}
+
+        {pantryOpen && (
+          <PantryBox
+            asked={asked}
+            items={pantryItems}
+            ready={ready}
+            onAdd={add}
+            onRemove={remove}
+            onClearAll={clearAll}
+          />
+        )}
+      </section>
+
+      {/* Not a disclosure any more. The dotted rule is the same device the
+          home page uses to say "a different thing starts here". */}
+      <div className="dotted-rule mt-10" aria-hidden />
+
+      {/* The toggle sits on the heading, not inside the card, so hiding this
+          hides the section. It used to collapse the card's body and leave the
+          list of ingredients behind, which is the worst of both: the heading
+          promises a thing and a row of chips is what arrives. */}
       <section className="mt-6">
         {/* Numbered, because two headings in the same treatment are a pair of
             labels and a reader has to work out for themselves whether they are
@@ -287,7 +368,7 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
             answer that before the words do, and "optional" on the second says
             the sequence can stop after the first. */}
         <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
-          <label htmlFor="q">1. Describe what you want</label>
+          <label htmlFor="q">2. Describe what you want</label>
         </h2>
       {/* One submit for the whole page.
  
@@ -371,87 +452,6 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
         }}
       />
 
-      </section>
-
-      {/* Not a disclosure any more. The dotted rule is the same device the
-          home page uses to say "a different thing starts here". */}
-      <div className="dotted-rule mt-10" aria-hidden />
-
-      {/* The toggle sits on the heading, not inside the card, so hiding this
-          hides the section. It used to collapse the card's body and leave the
-          list of ingredients behind, which is the worst of both: the heading
-          promises a thing and a row of chips is what arrives. */}
-      <section className="mt-6">
-        <div className="flex items-baseline justify-between gap-4">
-          {/* "And", not "Or". They combine, and the code has always combined
-              them: a query filters the pool and sets the order, and the pantry
-              adds a nudge on top of that score. "Or" told the reader they had
-              to choose, which is both wrong and the more confusing of the two
-              readings -- it makes the second section look like a different
-              tool rather than more of the same question. */}
-          {/* The word "optional", on the heading, in lower case beside it.
- 
-              Two headings in the same uppercase treatment said these were two
-              things to fill in. Collapsing the section and saying "And" fixed
-              the order and the relationship but not the obligation: a reader
-              could still think the box above was half a form. The marker is
-              the cheapest possible answer and the only one that cannot be
-              misread -- it is the word itself, next to the thing it applies
-              to, rather than a visual hint the reader has to interpret.
-
-              Lower case and ink-faint so it reads as an aside on the heading
-              and not as a second heading of its own. */}
-          <h2 className="flex items-baseline gap-2 text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
-            2. Add what you have
-            <span className="font-semibold normal-case tracking-normal text-ink-faint">
-              optional
-            </span>
-          </h2>
-          <button
-            type="button"
-            onClick={() => setPantryOpen((o) => !o)}
-            aria-expanded={pantryOpen}
-            className="-mr-2 flex-none rounded-full px-3 py-1.5 text-xs font-semibold
-                       text-clay-deep transition hover:bg-cream-deep"
-          >
-            {pantryOpen
-              ? "Hide"
-              : (pantryItems?.length ?? 0) > 0
-                ? `Show ${pantryItems!.length}`
-                : "Show"}
-          </button>
-        </div>
-
-        {/* What the closed section is doing, said rather than implied.
- 
-            A collapsed pantry still orders the results, so leaving nothing but
-            a heading and a "Show 5" would mean the ranking was being moved by
-            something the reader cannot see -- the same fault as a scoring
-            bonus with no visible reason behind it. With nothing in it, the line
-            is the invitation instead. */}
-        {!pantryOpen && (
-          <p className="mt-2 text-sm text-ink-soft">
-            {/* Counted off the list, not off what the ranking last used.
- 
-                Reading it from `applied` meant Clear all emptied the chips and
-                left the line saying "Using 5 ingredients" -- defensible, since
-                the ranking really was still using five, and useless, because
-                the five it named were no longer on screen to point at. A line
-                under a list should describe that list. */}
-            {pantrySummary(pantryItems?.length ?? 0, asked)}
-          </p>
-        )}
-
-        {pantryOpen && (
-          <PantryBox
-            asked={asked}
-            items={pantryItems}
-            ready={ready}
-            onAdd={add}
-            onRemove={remove}
-            onClearAll={clearAll}
-          />
-        )}
       </section>
 
       {/* The submit, after both sections, because it commits both.
