@@ -281,8 +281,13 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
       </p>
 
       <section className="mt-6">
+        {/* Numbered, because two headings in the same treatment are a pair of
+            labels and a reader has to work out for themselves whether they are
+            alternatives, a sequence, or both halves of one form. "1" and "2"
+            answer that before the words do, and "optional" on the second says
+            the sequence can stop after the first. */}
         <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
-          <label htmlFor="q">Describe what you want</label>
+          <label htmlFor="q">1. Describe what you want</label>
         </h2>
       {/* One submit for the whole page.
  
@@ -397,7 +402,7 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
               Lower case and ink-faint so it reads as an aside on the heading
               and not as a second heading of its own. */}
           <h2 className="flex items-baseline gap-2 text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
-            And what you have
+            2. Add what you have
             <span className="font-semibold normal-case tracking-normal text-ink-faint">
               optional
             </span>
