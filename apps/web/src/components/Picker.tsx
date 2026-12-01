@@ -102,7 +102,21 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
   );
   const interpretation = interpret(resolved);
   const { items: pantryItems, add, remove, clearAll, ready } = usePantry();
-  const [pantryOpen, setPantryOpen] = useState(true);
+  /**
+   * Shut on arrival.
+   *
+   * Open, it was the largest thing on the page: a card with the chips, a text
+   * field, a row of ten staples and an apply button, all before anything had
+   * been asked. Somebody landing here met two full-size forms and had to work
+   * out which one was the point. Shut, the page opens as one question with a
+   * quieter second way underneath it, which is the order they actually rank
+   * in -- the box is the front door and the cupboard is the alternative.
+   *
+   * The button says "Show 5" when there is a pantry to show, and the line
+   * under the heading says what it is doing to the results, so a collapsed
+   * section that is still affecting the ranking says so rather than hiding it.
+   */
+  const [pantryOpen, setPantryOpen] = useState(false);
 
   /**
    * What the ranking is using, as against what is being edited.
@@ -351,8 +365,10 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
           promises a thing and a row of chips is what arrives. */}
       <section className="mt-6">
         <div className="flex items-baseline justify-between gap-4">
+          {/* "Or", so the two sections read as a choice rather than as two
+              things to fill in before anything happens. */}
           <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
-            Cooking from what you have
+            Or cook from what you have
           </h2>
           <button
             type="button"
@@ -368,6 +384,22 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
                 : "Show"}
           </button>
         </div>
+
+        {/* What the closed section is doing, said rather than implied.
+ 
+            A collapsed pantry still orders the results, so leaving nothing but
+            a heading and a "Show 5" would mean the ranking was being moved by
+            something the reader cannot see -- the same fault as a scoring
+            bonus with no visible reason behind it. With nothing in it, the line
+            is the invitation instead. */}
+        {!pantryOpen && (
+          <p className="mt-2 text-sm text-ink-soft">
+            {applied && applied.length > 0
+              ? `Using ${applied.length} ingredient${applied.length === 1 ? "" : "s"}. Recipes you can make come first.`
+              : "Say what is in the cupboard and the recipes you can make come first."}
+          </p>
+        )}
+
         {pantryOpen && (
           <PantryBox
             items={pantryItems}
