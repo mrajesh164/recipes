@@ -280,21 +280,6 @@ export function SavedGrid({
               </div>
             </div>
 
-            {/* Its own row, under the actions rather than among them.
- 
-                Open and Remove are things you do to a saved recipe; this is an
-                answer to a question the app is asking. Putting it in the same
-                row would have made it read as a third action, and at 390px the
-                five controls would have wrapped into an undifferentiated pile
-                of pills. */}
-            <div className="border-t border-line-soft px-4 py-3">
-              <BakedIt
-                verdict={verdicts?.[item.recipe.id] ?? null}
-                onSet={(liked) => void setVerdict(item.recipe.id, liked)}
-                disabled={!verdictsReady}
-              />
-            </div>
-
             {open === item.id && (
               <div className="border-t border-line-soft p-4">
                 {/* The row above already carries the thumbnail, the title,
@@ -311,6 +296,21 @@ export function SavedGrid({
                 />
               </div>
             )}
+
+            {/* Its own row, under the actions rather than among them.
+ 
+                Open and Remove are things you do to a saved recipe; this is an
+                answer to a question the app is asking. Putting it in the same
+                row would have made it read as a third action, and at 390px the
+                five controls would have wrapped into an undifferentiated pile
+                of pills. */}
+            <div className="border-t border-line-soft px-4 py-3">
+              <BakedIt
+                verdict={verdicts?.[item.recipe.id] ?? null}
+                onSet={(liked) => void setVerdict(item.recipe.id, liked)}
+                disabled={!verdictsReady}
+              />
+            </div>
           </li>
         ))}
       </ul>

@@ -122,7 +122,11 @@ export function WhyThisOne({
           is the second door again: two controls, stacked, both reading "Hide
           ingredient ratios". */}
       {showRatios && ratiosOpen && plots.length > 0 && (
-        <div className={`${askedEffort ? "mt-3" : "mt-1"} border-t border-line-soft pt-3`}>
+        /* No rule of its own here. Opened from a button in a ruled row, the
+           panel is already separated from what is above it, and a second line
+           -- inset by the panel's padding, so shorter than the first -- read as
+           a stray mark rather than a division. */
+        <div className={askedEffort ? "mt-3" : "mt-1"}>
           <div className="divide-y divide-line-soft">
             {plots.map((pl) => (
               <RangePlot key={pl.label} {...pl} />
