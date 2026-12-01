@@ -371,8 +371,23 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
               to choose, which is both wrong and the more confusing of the two
               readings -- it makes the second section look like a different
               tool rather than more of the same question. */}
-          <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
+          {/* The word "optional", on the heading, in lower case beside it.
+ 
+              Two headings in the same uppercase treatment said these were two
+              things to fill in. Collapsing the section and saying "And" fixed
+              the order and the relationship but not the obligation: a reader
+              could still think the box above was half a form. The marker is
+              the cheapest possible answer and the only one that cannot be
+              misread -- it is the word itself, next to the thing it applies
+              to, rather than a visual hint the reader has to interpret.
+
+              Lower case and ink-faint so it reads as an aside on the heading
+              and not as a second heading of its own. */}
+          <h2 className="flex items-baseline gap-2 text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
             And what you have
+            <span className="font-semibold normal-case tracking-normal text-ink-faint">
+              optional
+            </span>
           </h2>
           <button
             type="button"
