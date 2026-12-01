@@ -31,7 +31,14 @@
   /* Ink */
   --ink: #1f1b17;
   --ink-soft: #5d554c;
-  --ink-faint: #797066;
+  /* Darkened from #797066, which cleared AA by 0.01. The uppercase section
+     labels are 14px bold and the browse metadata is 12px, so both need 4.5,
+     and they measured 4.51 and 4.78 -- passing, but with no margin at all, so
+     any later change to a surface would have quietly broken them. #736a60
+     makes those 4.93 and 5.22. Not darkened further than that on purpose: this
+     is the faint tier and it has to stay visibly lighter than ink-soft, or the
+     three-step text hierarchy collapses into two. */
+  --ink-faint: #736a60;
 
   /* Accents, all chalky */
   --pink: #e8b4b8;
