@@ -87,7 +87,14 @@ export function Recommendation({
           className={
             compact
               ? "p-5"
-              : "p-6 md:h-[22rem] md:overflow-y-auto md:p-8"
+              // 27rem, up from 22. At 22 the last control sat hard against
+              // the bottom border with nothing under it, so the panel read as
+              // cut off rather than as scrollable; 25 was still three pixels
+              // short of fitting the closed card, which is the worst of both --
+              // a scrollbar earned by three pixels. 27 leaves the closed state
+              // finishing inside the box with room under it, and the open
+              // ratios still scroll, which is what the fixed height is for.
+              : "p-6 md:h-[27rem] md:overflow-y-auto md:p-8"
           }
         >
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-clay-deep">
@@ -148,8 +155,16 @@ export function Recommendation({
             </p>
           )}
 
+          {/* The same row treatment as the ratios disclosure above it, and
+              sitting right under it.
+ 
+              It had mt-6, from when it was the only disclosure on the card.
+              With a second one above it that gap read as a separation between
+              two unrelated things, when they are two of the same thing: two
+              ways to look further into this recipe. Ruled and stacked, they
+              are a list. */}
           {!compact && (
-          <details className="mt-6">
+          <details className="mt-1 border-t border-line-soft">
             {/* py-3 gets this to a 44px tap target. The proposal's own words:
                 "That rules out small tap targets" -- and a 20px summary in a
                 kitchen is exactly that. */}
