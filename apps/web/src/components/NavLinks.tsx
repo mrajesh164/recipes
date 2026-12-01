@@ -56,9 +56,16 @@ function Pill({ href, label, here }: { href: string; label: string; here: boolea
  * twice on the page that already says it in display type. "Home" is a word,
  * and a word is unambiguously a thing you can click.
  */
-export function NavHome() {
+export function NavHome({ onlyWhenAway = false }: { onlyWhenAway?: boolean }) {
   const pathname = usePathname();
-  return <Pill href="/" label="Home" here={pathname === "/"} />;
+  const here = pathname === "/";
+  // Signed out there is nowhere else to be: proxy.ts sends every other route
+  // to sign-in, so "/" is the whole site and a filled pill pointing at the
+  // page you are already on is not navigation. It still has a job on the two
+  // pages a signed-out reader can actually be away from home on, /sign-in and
+  // /sign-up, where it is the only way back.
+  if (onlyWhenAway && here) return null;
+  return <Pill href="/" label="Home" here={here} />;
 }
 
 export function NavLinks() {

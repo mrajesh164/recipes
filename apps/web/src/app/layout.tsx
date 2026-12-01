@@ -69,8 +69,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 prerender of every statically rendered route, which here meant
                 /sign-in. The fallback reserves the pill's size so the header
                 does not jump when it resolves. */}
-            <Suspense fallback={<span className="h-9 w-[4.8rem] rounded-full bg-cream-deep" aria-hidden />}>
-              <NavHome />
+            {/* Height only, no lozenge. A pill-shaped placeholder was right
+                when every reader got a pill; now that a signed-out reader on
+                "/" gets none, a grey pill that appears and then disappears is
+                a worse jump than the one it was preventing. h-11 matches the
+                pills' own 44px, so the header does not change height either
+                way. */}
+            <Suspense fallback={<span className="h-11" aria-hidden />}>
+              <Show when="signed-in">
+                <NavHome />
+              </Show>
+              <Show when="signed-out">
+                <NavHome onlyWhenAway />
+              </Show>
             </Suspense>
 
             {/* Auth state is runtime data, and Cache Components will not
@@ -80,7 +91,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {/* Pills, not bare links. On an opaque header these would read as
                 navigation on their own; on the sprinkled background they read
                 as text floating over a pattern until the cursor finds them. */}
-            <nav className="flex min-h-[2.5rem] flex-wrap items-center gap-2">
+            {/* ml-auto, because the left slot is now empty on the signed-out
+                home page and justify-between alone would pull Sign in and
+                Sign up over to the left edge. */}
+            <nav className="ml-auto flex min-h-[2.5rem] flex-wrap items-center gap-2">
               <Suspense fallback={<span className="h-10" aria-hidden />}>
               <Show when="signed-in">
                 {/* Secondary to the task on the home page, deliberately. */}
@@ -92,7 +106,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <SignInButton mode="modal">
                   <button
                     type="button"
-                    className="rounded-full border border-line bg-paper whitespace-nowrap px-3 py-2 text-sm font-semibold text-ink transition-colors hover:border-pink-deep hover:bg-cream-deep sm:px-4"
+                    className="inline-flex min-h-11 items-center rounded-full border border-line bg-paper whitespace-nowrap px-3 py-2 text-sm font-semibold text-ink transition-colors hover:border-pink-deep hover:bg-cream-deep sm:px-4"
                   >
                     Sign in
                   </button>
@@ -100,7 +114,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <SignUpButton mode="modal">
                   <button
                     type="button"
-                    className="whitespace-nowrap rounded-full border border-clay-deep bg-clay-deep px-3 py-2 text-sm font-semibold text-paper transition hover:brightness-90 sm:px-4"
+                    className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-clay-deep bg-clay-deep px-3 py-2 text-sm font-semibold text-paper transition hover:brightness-90 sm:px-4"
                   >
                     Sign up
                   </button>
