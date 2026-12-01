@@ -275,8 +275,8 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
           you type was the sixth thing you came to. */}
       <p className="mt-3 text-base text-ink">
         <span className="font-bold">{recipes.length}</span> recipes in the jar.
-        Describe what you want, and optionally what you have, and I&apos;ll find
-        a recipe!
+        Describe what you want, and optionally what you have, and find a
+        recipe!
       </p>
 
       <section className="mt-6">
