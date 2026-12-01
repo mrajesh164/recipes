@@ -38,6 +38,31 @@ const COMMON = [
  * list behind. Half-hidden is worse than either: the heading promises a thing
  * and a row of chips is what arrives.
  */
+/**
+ * What the cupboard is doing to the results, in one sentence.
+ *
+ * It has to say two different things, because the pantry does two different
+ * things. On its own it *orders* the list: makeable first, then one-short. With
+ * something typed in the box above, the texture match decides the order and the
+ * pantry only nudges -- 0.15 if you can make it, 0.08 one short -- so it breaks
+ * ties among the matches rather than leading.
+ *
+ * "Recipes you can make come first" was on screen in both cases, which was a
+ * plain untruth in the second: a reader who typed "chewy brownie" and added
+ * five staples was told the makeable ones came first when they did not, and
+ * the only way to find out was to count.
+ *
+ * Exported so the collapsed heading and the open card say the same thing.
+ */
+export function pantrySummary(count: number, asked: boolean): string {
+  const using = count === 0
+    ? "Say what is in the cupboard"
+    : `Using ${count} ingredient${count === 1 ? "" : "s"}`;
+  return asked
+    ? `${using}, alongside what you typed. The ones you can make are preferred.`
+    : `${using}. Recipes you can make come first, then the ones you are one thing short of.`;
+}
+
 export function PantryBox({
   items,
   ready,
@@ -46,6 +71,7 @@ export function PantryBox({
   onClearAll,
   changed,
   onApply,
+  asked,
 }: {
   items: string[] | null;
   ready: boolean;
@@ -55,6 +81,9 @@ export function PantryBox({
   /** True when the list has been edited since the ranking last used it. */
   changed: boolean;
   onApply: () => void;
+  /** True when something has been typed in the box above, which changes what
+   *  the pantry is doing and therefore what this says it is doing. */
+  asked: boolean;
 }) {
   const [draft, setDraft] = useState("");
   const have = items ?? [];
@@ -72,9 +101,8 @@ export function PantryBox({
           one click from the thing it undoes either way. */}
       <div className="flex items-start justify-between gap-3 p-5 pb-0">
         <p className="text-sm text-ink-soft">
-          {have.length === 0
-            ? "Recipes you can make come first, then the ones you are one thing short of. Water and salt are assumed."
-            : `Using ${have.length} ingredient${have.length === 1 ? "" : "s"}. Recipes you can make come first.`}
+          {pantrySummary(have.length, asked)}
+          {have.length === 0 && " Water and salt are assumed."}
         </p>
         {have.length > 0 && (
           <button

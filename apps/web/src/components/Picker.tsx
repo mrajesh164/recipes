@@ -12,7 +12,7 @@ import {
 import type { ScoredRecipe } from "@/lib/recipes";
 import { RecipeActions } from "./RecipeActions";
 import { WhyThisOne } from "./WhyThisOne";
-import { PantryBox } from "./PantryBox";
+import { PantryBox, pantrySummary } from "./PantryBox";
 import { usePantry } from "@/lib/pantry-store";
 import { ratioDistribution, type RatioDistribution } from "@/lib/ratios";
 import { readUnknownWords, type Guess, type Inference } from "@/lib/semantic";
@@ -365,10 +365,14 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
           promises a thing and a row of chips is what arrives. */}
       <section className="mt-6">
         <div className="flex items-baseline justify-between gap-4">
-          {/* "Or", so the two sections read as a choice rather than as two
-              things to fill in before anything happens. */}
+          {/* "And", not "Or". They combine, and the code has always combined
+              them: a query filters the pool and sets the order, and the pantry
+              adds a nudge on top of that score. "Or" told the reader they had
+              to choose, which is both wrong and the more confusing of the two
+              readings -- it makes the second section look like a different
+              tool rather than more of the same question. */}
           <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
-            Or cook from what you have
+            And what you have
           </h2>
           <button
             type="button"
@@ -394,14 +398,13 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
             is the invitation instead. */}
         {!pantryOpen && (
           <p className="mt-2 text-sm text-ink-soft">
-            {applied && applied.length > 0
-              ? `Using ${applied.length} ingredient${applied.length === 1 ? "" : "s"}. Recipes you can make come first.`
-              : "Say what is in the cupboard and the recipes you can make come first."}
+            {pantrySummary(applied?.length ?? 0, asked)}
           </p>
         )}
 
         {pantryOpen && (
           <PantryBox
+            asked={asked}
             items={pantryItems}
             ready={ready}
             onAdd={add}
