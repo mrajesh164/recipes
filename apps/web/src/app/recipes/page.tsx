@@ -19,7 +19,10 @@ export default async function Page() {
           holds: how much butter, brown sugar and sugar this recipe uses
           against the others. Not an ingredient list, which it does not have;
           the wording is the reader's, chosen over mine after I raised that. */}
-      <p className="mt-3 max-w-prose text-sm text-ink-soft">
+      {/* text-base, not text-sm. At 14px this sat at exactly the size of the
+          tile titles and the nav pills, so the one sentence explaining the
+          page read as another label among 120 of them. */}
+      <p className="mt-3 max-w-prose text-base text-ink-soft">
         Click a recipe for its ingredient details and a link to the original.
       </p>
 

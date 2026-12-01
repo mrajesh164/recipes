@@ -284,8 +284,13 @@ export function RecipeGrid({ recipes }: { recipes: ScoredRecipe[] }) {
                   id={`kind-${(r.dish_type ?? "other").replace(/\s+/g, "-")}`}
                   className="col-span-full mt-6 scroll-mt-4 first:mt-0"
                 >
+                  {/* text-xl. At text-sm a kind header was the same size as
+                      every tile beneath it and the only thing separating them
+                      was the rule, so the groups did not read as groups --
+                      measured, /recipes used three sizes in total (64, 14, 12)
+                      with nothing at all between the title and the labels. */}
                   <h2 className="flex items-baseline gap-2 border-b border-line-soft pb-2
-                                 text-sm font-bold tracking-tight">
+                                 text-xl font-bold tracking-tight">
                     <span className="capitalize">{r.dish_type ?? "other"}</span>
                     <span className="text-xs font-medium text-ink-faint">
                       {counts.get(r.dish_type ?? "other")}
