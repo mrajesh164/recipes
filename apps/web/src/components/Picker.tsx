@@ -324,7 +324,7 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
               the step is skippable now; what implies it is that the section
               arrives collapsed and Find a recipe works without it. */}
           <h2 className="flex items-center gap-2.5">
-            <span className="inline-grid h-6 w-6 flex-none place-items-center rounded-full bg-clay-deep text-[0.7rem] font-bold text-paper">1</span>
+            <span className="inline-grid h-6 w-6 flex-none place-items-center rounded-full bg-clay-deep text-xs font-bold text-paper">1</span>
             <span className="text-sm font-bold uppercase tracking-[0.14em] text-ink">Add what you have</span>
           </h2>
           <button
@@ -397,7 +397,7 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
             answer that before the words do, and "optional" on the second says
             the sequence can stop after the first. */}
         <h2 className="flex items-center gap-2.5">
-          <span className="inline-grid h-6 w-6 flex-none place-items-center rounded-full bg-clay-deep text-[0.7rem] font-bold text-paper" aria-hidden>2</span>
+          <span className="inline-grid h-6 w-6 flex-none place-items-center rounded-full bg-clay-deep text-xs font-bold text-paper" aria-hidden>2</span>
           <label htmlFor="q" className="text-sm font-bold uppercase tracking-[0.14em] text-ink">
             Describe what you want
           </label>
@@ -792,15 +792,24 @@ function Reading({
 
   return (
     <div className="mt-6 text-sm">
-      <p>
-        <span className="text-ink-soft">Reading that as: </span>
-        {i.understood.map((u, n) => (
-          <span key={u}>
-            {n > 0 && <span className="text-ink-faint">, </span>}
-            <span className="font-semibold">{u}</span>
-          </span>
-        ))}
-      </p>
+      {/* Only when there is something after the colon.
+ 
+          A query that is all exclusions -- "no cookie, no brownie, no muffin"
+          -- parses fine and understands nothing, because every word it
+          recognised was spent on a negation. The paragraph rendered anyway,
+          so the page read "Reading that as:" followed by white space, and the
+          sentence that said what had actually happened was the line below. */}
+      {i.understood.length > 0 && (
+        <p>
+          <span className="text-ink-soft">Reading that as: </span>
+          {i.understood.map((u, n) => (
+            <span key={u}>
+              {n > 0 && <span className="text-ink-faint">, </span>}
+              <span className="font-semibold">{u}</span>
+            </span>
+          ))}
+        </p>
+      )}
       {inferences.length > 0 && (
         <p className="mt-1 text-ink-soft">
           {inferences.map((inf, n) => (
