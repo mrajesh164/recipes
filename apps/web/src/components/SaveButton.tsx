@@ -20,6 +20,7 @@ export function SaveButton({
   savedFor,
   compact = false,
   inSavedList = false,
+  onRemoved,
 }: {
   recipeId: string;
   savedFor?: string;
@@ -33,6 +34,16 @@ export function SaveButton({
    * thing you might want: taking it off the list. So there it says Remove.
    */
   inSavedList?: boolean;
+  /**
+   * Called once a delete has actually succeeded.
+   *
+   * The saved list gets its rows from the server, so unsaving one left the
+   * card sitting there with its button flipped to "Save": the write had
+   * happened and the only thing that knew was the button. The list has to be
+   * told, and it has to be told after the round trip rather than on the click,
+   * or a failed delete would take the row away anyway.
+   */
+  onRemoved?: () => void;
 }) {
   const { isSignedIn, userId } = useAuth();
   const supabase = useSupabaseUser();
@@ -125,7 +136,9 @@ export function SaveButton({
     if (err) {
       setSaved(!next); // roll back
       setError(err.message);
+      return;
     }
+    if (!next) onRemoved?.();
   }
 
   const label = saved ? (inSavedList ? "Remove" : "Saved") : "Save";

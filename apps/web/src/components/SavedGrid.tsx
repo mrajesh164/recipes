@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { refusesOptimiser } from "@/lib/image-hosts";
 import type { ScoredRecipe } from "@/lib/recipes";
@@ -34,6 +35,30 @@ export function SavedGrid({
   all: ScoredRecipe[];
 }) {
   const [open, setOpen] = useState<string | null>(null);
+
+  /**
+   * Rows whose delete has landed, hidden before the server catches up.
+   *
+   * These rows come from a server component, so unsaving one used to leave the
+   * card in place with its button flipped to "Save" -- the row was gone from
+   * the database and still on the screen, which is the one state a saved list
+   * must never be in.
+   *
+   * Both halves are needed. The local set takes the card away at once, because
+   * waiting on a refetch to acknowledge your own click is the lag this app
+   * avoids everywhere else. router.refresh() then re-renders the page from the
+   * server, which is what makes the count right and brings up the real empty
+   * state when the last one goes, rather than an empty list with a heading
+   * over it.
+   */
+  const [removed, setRemoved] = useState<Set<string>>(new Set());
+  const router = useRouter();
+  const drop = (id: string) => {
+    setRemoved((cur) => new Set(cur).add(id));
+    router.refresh();
+  };
+
+  const visible = items.filter((item) => !removed.has(item.id));
   // One query for the whole list, not one per row. See lib/feedback-store.ts.
   const { verdicts, setVerdict, ready: verdictsReady } = useFeedback();
 
@@ -51,7 +76,7 @@ export function SavedGrid({
           card made its neighbour match the new height and sit there as a
           tall empty box. Opening one row should change one row. */}
       <ul className="mt-8 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        {items.map((item) => (
+        {visible.map((item) => (
           <li
             key={item.id}
             className="overflow-hidden rounded-2xl border border-line bg-paper"
@@ -99,6 +124,7 @@ export function SavedGrid({
                 recipe={item.recipe}
                 savedFor={item.savedFor ?? undefined}
                 inSavedList
+                onRemoved={() => drop(item.id)}
               />
               <button
                 type="button"
