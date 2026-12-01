@@ -28,6 +28,14 @@ function Pill({ href, label, here }: { href: string; label: string; here: boolea
       // everyone else uses. Both say the same thing.
       aria-current={here ? "page" : undefined}
       className={[
+        // min-h-11 is 44px, which is the standard the proposal set and this
+        // app's own code quotes twice: "That rules out small tap targets."
+        // Measured, these pills were 39px -- the primary navigation, and on a
+        // phone the only navigation, under the number everything else is held
+        // to. py-2 alone cannot reach it: 20px of line box plus 16px of
+        // padding plus 2px of border is 38. The flex box is what lets a
+        // minimum height centre its label instead of sitting it on top.
+        "inline-flex min-h-11 items-center",
         "whitespace-nowrap rounded-full border px-3 py-2 text-sm font-semibold",
         "transition-colors sm:px-4",
         here
