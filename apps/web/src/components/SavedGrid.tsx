@@ -58,9 +58,46 @@ export function SavedGrid({
     router.refresh();
   };
 
-  const visible = items.filter((item) => !removed.has(item.id));
   // One query for the whole list, not one per row. See lib/feedback-store.ts.
   const { verdicts, setVerdict, ready: verdictsReady } = useFeedback();
+
+  /**
+   * Four states, because the data has three and "everything" is the default.
+   *
+   * liked, not liked, and no row at all. That third one is not a gap to be
+   * folded into the second: "I have not baked this yet" is the most useful
+   * question anybody brings to this page, because it is the one that answers
+   * what to make next. A liked/not-liked pair would have left it unaskable.
+   *
+   * This is also the first thing that reads a verdict back. Baked it? has been
+   * writing to recipe_feedback with nothing but the chip on its own row to show
+   * for it; a filter is what turns that into a reason to answer.
+   */
+  const [filter, setFilter] = useState<"all" | "liked" | "no" | "untried">("all");
+
+  const here = items.filter((item) => !removed.has(item.id));
+  const verdictOf = (item: SavedItem) => verdicts?.[item.recipe.id] ?? null;
+  const counts = {
+    all: here.length,
+    liked: here.filter((i) => verdictOf(i) === true).length,
+    no: here.filter((i) => verdictOf(i) === false).length,
+    untried: here.filter((i) => verdictOf(i) === null).length,
+  };
+  const visible = here.filter((item) => {
+    if (filter === "all") return true;
+    const v = verdictOf(item);
+    return filter === "liked" ? v === true : filter === "no" ? v === false : v === null;
+  });
+
+  // Nothing to filter until something has been said. Four chips over a list
+  // where every row is untried is four ways to ask the same question.
+  const anyVerdicts = counts.liked + counts.no > 0;
+  const FILTERS = [
+    { key: "all", label: "All" },
+    { key: "liked", label: "Liked" },
+    { key: "no", label: "Not for me" },
+    { key: "untried", label: "Not tried" },
+  ] as const;
 
   return (
     <div>
@@ -75,6 +112,54 @@ export function SavedGrid({
       {/* items-start, because grid rows stretch by default: expanding one
           card made its neighbour match the new height and sit there as a
           tall empty box. Opening one row should change one row. */}
+      {/* Same chips as the browse page's sort, because they do the same kind
+          of job and a second treatment would be a second thing to learn. The
+          count rides on the label: "Liked 3" answers the question the chip
+          asks before you press it, and a chip reading 0 says so rather than
+          leading you into an empty list. */}
+      {anyVerdicts && (
+        <div className="mt-6 flex flex-wrap gap-2">
+          {FILTERS.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              onClick={() => setFilter(f.key)}
+              aria-pressed={filter === f.key}
+              className={[
+                "rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                filter === f.key
+                  ? "border-clay-deep bg-clay-deep text-paper"
+                  : "border-line bg-paper text-ink-soft hover:border-pink-deep hover:text-ink",
+              ].join(" ")}
+            >
+              {f.label} {counts[f.key]}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* A filter that matches nothing says so, with the way back on it. The
+          grid would otherwise be an unexplained blank under a pressed chip. */}
+      {visible.length === 0 && (
+        <div className="mt-8 rounded-2xl border-2 border-dashed border-line bg-paper px-6 py-10 text-center">
+          <p className="font-semibold">
+            {filter === "liked"
+              ? "Nothing you have liked yet."
+              : filter === "no"
+                ? "Nothing you have ruled out."
+                : "You have tried all of these."}
+          </p>
+          <button
+            type="button"
+            onClick={() => setFilter("all")}
+            className="mt-4 rounded-full border-2 border-clay-deep bg-paper px-4 py-2 text-sm
+                       font-semibold text-clay-deep transition hover:bg-cream-deep"
+          >
+            Show all {counts.all}
+          </button>
+        </div>
+      )}
+
       <ul className="mt-8 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         {visible.map((item) => (
           <li
