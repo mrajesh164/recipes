@@ -293,20 +293,23 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
 
           This one takes both: what is typed and whatever the cupboard says
           right now. */}
+      {/* The form holds the field; its submit sits at the foot of the page.
+ 
+          A button outside its own form, reaching it by id. That is deliberate
+          rather than clever: the submit now commits both sections, so it
+          belongs after both of them, and it cannot simply be moved inside a
+          form wrapping the pair because PantryBox has a form of its own for
+          adding an ingredient. Nested forms are invalid and browsers discard
+          the inner one, which would have quietly broken Add. The form
+          attribute is the thing HTML provides for exactly this. */}
       <form
+        id="find"
         onSubmit={(e) => {
           e.preventDefault();
           setQuery(draft);
           setApplied(pantryItems ?? []);
         }}
-        // Stacked on a phone, side by side from 640px.
-        //
-        // "Find a recipe" is a clearer label than "Find" and it costs 136px.
-        // Beside the field at 390 that left the input about 190px, which
-        // clipped the placeholder mid-word -- and the placeholder is how
-        // anyone learns what this box accepts. Full width each, one above the
-        // other, keeps the label and gives the example back.
-        className="mt-3 flex flex-col gap-2 sm:flex-row"
+        className="mt-3"
       >
         <input
           id="q"
@@ -324,18 +327,6 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
           className="w-full rounded-2xl border-2 border-line bg-paper px-5 py-4 text-lg
                      placeholder:text-ink-faint focus:border-clay-deep focus:outline-none"
         />
-        <button
-          type="submit"
-          /* Enabled by either half. Disabling on an empty box would have made
-             the merged button unreachable for somebody who only edited their
-             cupboard, which is exactly the case the pantry exists for. */
-          disabled={draft.trim() === "" && !pantryChanged}
-          className="flex-none rounded-2xl bg-clay-deep px-6 py-4 font-semibold text-paper
-                     whitespace-nowrap transition hover:brightness-90 disabled:opacity-40
-                     sm:py-0"
-        >
-          Find a recipe
-        </button>
       </form>
 
       <ul className="mt-3 flex flex-wrap gap-2">
@@ -452,6 +443,29 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
           />
         )}
       </section>
+
+      {/* The submit, after both sections, because it commits both.
+ 
+          Beside the field it looked like the field's button, which was true
+          when it only took what was typed and stopped being true when it
+          started taking the cupboard too. At the foot of the inputs it reads
+          as what it is: the one thing you press when you have finished saying
+          what you want. */}
+      <div className="mt-8">
+        <button
+          type="submit"
+          form="find"
+          /* Enabled by either half. Disabling on an empty box would leave it
+             unreachable for somebody who only edited their cupboard, which is
+             the case the pantry exists for. */
+          disabled={draft.trim() === "" && !pantryChanged}
+          className="w-full rounded-2xl bg-clay-deep px-6 py-4 text-lg font-semibold
+                     text-paper transition hover:brightness-90 disabled:opacity-40
+                     sm:w-auto"
+        >
+          Find a recipe
+        </button>
+      </div>
 
       {best && (
         <Recommendation
