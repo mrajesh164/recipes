@@ -251,22 +251,33 @@ export function SavedGrid({
                 savedFor={item.savedFor ?? undefined}
                 onRemoved={() => drop(item.id)}
               />
-              <button
-                type="button"
-                onClick={() => setOpen(open === item.id ? null : item.id)}
-                // px-4 py-3 text-sm, matching Open the recipe and Remove. It
-                // was px-3 py-2 text-xs, so three buttons in one row came in
-                // three different heights.
-                className="flex-none rounded-full border-2 border-clay-deep bg-paper px-4 py-3
-                           text-sm font-semibold text-clay-deep transition hover:bg-cream-deep
-                           focus-visible:bg-clay-deep focus-visible:text-paper
-                           focus-visible:outline-none"
-              >
-                {/* The same words as everywhere else. "See the ratios" was a
-                    third name for one idea, after "Show ingredient ratios" on
-                    the recommendation and in browse. */}
-                {open === item.id ? "Hide ingredient ratios" : "Show ingredient ratios"}
-              </button>
+              {/* A wrapper takes the line break, not the button.
+ 
+                  Shrinking the button had a side effect: small enough to fit,
+                  it joined Open the recipe and Remove on their row, and three
+                  buttons at 49, 49 and 37px is the ragged row the alignment
+                  pass was about. basis-full on the button itself then stretched
+                  it to 446px of a 478px row -- a full-width pill, which is not
+                  what "smaller" meant. The wrapper claims the row; the button
+                  keeps the width of its words. */}
+              <div className="basis-full">
+                <button
+                  type="button"
+                  onClick={() => setOpen(open === item.id ? null : item.id)}
+                  // px-3 py-2 text-xs, which is what this same control wears on
+                  // the recommendation and in browse. Sized like a row of one,
+                  // and now identical to itself everywhere.
+                  className="rounded-full border-2 border-clay-deep bg-paper px-3 py-2
+                             text-xs font-semibold text-clay-deep transition hover:bg-cream-deep
+                             focus-visible:bg-clay-deep focus-visible:text-paper
+                             focus-visible:outline-none"
+                >
+                  {/* The same words as everywhere else. "See the ratios" was a
+                      third name for one idea, after "Show ingredient ratios" on
+                      the recommendation and in browse. */}
+                  {open === item.id ? "Hide ingredient ratios" : "Show ingredient ratios"}
+                </button>
+              </div>
             </div>
 
             {/* Its own row, under the actions rather than among them.
