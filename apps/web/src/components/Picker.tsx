@@ -719,14 +719,40 @@ function Reading({
           </>
         ) : (
           <>
+            {/* Nobody can predict what people will type, so this case is
+                permanent and worth designing rather than apologising for.
+ 
+                It used to be "I couldn't read anything in that", followed by
+                three categories and ten examples in parentheses -- a paragraph
+                to read when the reader has just learned that reading did not
+                work. It names what it could not place, says the two things you
+                can do, and makes the second one pressable. */}
             <p className="text-sm font-semibold">
-              I couldn&apos;t read anything in that.
+              I&apos;m not sure about{" "}
+              <span className="italic">{query.trim()}</span>.
             </p>
             <p className="mt-1 text-sm text-ink-soft">
-              Try a texture (chewy, cakey, extra crispy, thin, fudgy), a kind
-              (oatmeal, peanut butter, snickerdoodle) or how much work you want
-              (quick, no mixer).
+              Try a different word, or pick one of these:
             </p>
+            {/* One from each kind of thing the box understands: how it turns
+                out, what it is, and how much work it is. Pressable, because a
+                word you can click is a shorter route than a word you have to
+                copy. */}
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {["chewy", "fudgy", "cakey", "oatmeal", "quick", "no mixer"].map((option) => (
+                <li key={option}>
+                  <button
+                    type="button"
+                    onClick={() => onTry(option)}
+                    className="rounded-full border border-line bg-paper px-3 py-2 text-xs
+                               font-semibold text-ink-soft transition-colors
+                               hover:border-pink-deep hover:text-ink"
+                  >
+                    {option}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </>
         )}
       </div>
@@ -860,15 +886,23 @@ function Reading({
           here with quinoa in it. */}
       {i.unrecognised.length > 0 && (
         <p className="mt-1 text-ink-faint">
-          No recipe here uses{" "}
+          {/* "I'm not sure about X" rather than "No recipe here uses X".
+ 
+              The old line claimed more than the app knows. Unrecognised means
+              the word matched nothing in the vocabulary, which for "quinoa" does
+              imply no recipe uses it and for "hello" implies nothing at all --
+              and it was the sentence a reader got after typing a greeting. This
+              one is true of both, and unlike the old one it ends with somewhere
+              to go rather than with the word "ignored". */}
+          I&apos;m not sure about{" "}
           {i.unrecognised.map((w, n) => (
             <span key={w}>
               {/* Oxford-less list: "a", "a and b", "a, b and c". */}
               {n > 0 && (n === i.unrecognised.length - 1 ? " and " : ", ")}
               <span className="italic">{w}</span>
             </span>
-          ))}{" "}
-          {i.unrecognised.length === 1 ? ", so it was" : ", so they were"} ignored.
+          ))}
+          . Try a different word, or pick one of the examples above.
         </p>
       )}
     </div>
