@@ -6,6 +6,7 @@ import type { RatioDistribution } from "@/lib/ratios";
 import type { PantryFit } from "@recipes/core";
 import { WhyThisOne } from "./WhyThisOne";
 import { RecipeActions } from "./RecipeActions";
+import { dishLabel } from "@/lib/dish-label";
 
 /**
  * The answer: one recipe, and the evidence for it.
@@ -102,7 +103,7 @@ export function Recommendation({
 
           {recipe.dish_type && (
             <p className="mt-3 inline-block rounded-full bg-cream-deep px-3 py-1 text-xs font-medium text-ink-soft">
-              {recipe.dish_type}
+              {dishLabel(recipe.dish_type)}
             </p>
           )}
 
@@ -110,7 +111,7 @@ export function Recommendation({
             {recipe.source_name}
             {recipe.rating !== null && ` · ${recipe.rating}★`}
             {recipe.rating_count !== null && ` (${recipe.rating_count})`}
-            {recipe.yield_count !== null && ` · makes ${recipe.yield_count}`}
+            {recipe.yield_count !== null && ` · Makes ${recipe.yield_count}`}
           </p>
 
           {/* Above the reasons, not below them. The content column scrolls at

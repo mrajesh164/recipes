@@ -10,6 +10,7 @@ import { RecipeActions } from "./RecipeActions";
 import { BakedIt } from "./BakedIt";
 import { useFeedback } from "@/lib/feedback-store";
 import { NothingSaved } from "./NothingSaved";
+import { dishLabel } from "@/lib/dish-label";
 
 export interface SavedItem {
   /** The row in saved_recipes, not the recipe. */
@@ -210,7 +211,7 @@ export function SavedGrid({
                   {item.recipe.title}
                 </h2>
                 <p className="mt-1 text-xs text-ink-faint">
-                  {item.recipe.dish_type ? `${item.recipe.dish_type} · ` : ""}
+                  {item.recipe.dish_type ? `${dishLabel(item.recipe.dish_type)} · ` : ""}
                   {item.recipe.source_name}
                   {item.recipe.rating !== null && ` · ${item.recipe.rating}★`}
                 </p>

@@ -6,6 +6,7 @@ import type { ScoredRecipe } from "@/lib/recipes";
 import { RecipeActions } from "./RecipeActions";
 import { WhyThisOne } from "./WhyThisOne";
 import { ratioDistribution } from "@/lib/ratios";
+import { dishLabel } from "@/lib/dish-label";
 
 /**
  * A recipe's ratios, opened in place under the thing you clicked.
@@ -100,10 +101,10 @@ export function RecipeDetail({
             {recipe.title}
           </h3>
           <p className="mt-1 text-sm text-ink-soft">
-            {recipe.dish_type ? `${recipe.dish_type} · ` : ""}
+            {recipe.dish_type ? `${dishLabel(recipe.dish_type)} · ` : ""}
             {recipe.source_name}
             {recipe.rating !== null && ` · ${recipe.rating}★`}
-            {recipe.yield_count !== null && ` · makes ${recipe.yield_count}`}
+            {recipe.yield_count !== null && ` · Makes ${recipe.yield_count}`}
           </p>
           <div className="mt-4">
             <RecipeActions recipe={recipe} />

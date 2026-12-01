@@ -16,6 +16,7 @@ import { PantryBox, pantrySummary } from "./PantryBox";
 import { usePantry } from "@/lib/pantry-store";
 import { ratioDistribution, type RatioDistribution } from "@/lib/ratios";
 import { readUnknownWords, type Guess, type Inference } from "@/lib/semantic";
+import { dishLabel } from "@/lib/dish-label";
 
 /**
  * Pick a texture, get one recipe, then browse the rest if you want to.
@@ -563,7 +564,7 @@ function CloseMatches({
                     {r.title}
                   </span>
                   <span className="block text-xs text-ink-faint">
-                    {r.dish_type ? `${r.dish_type} · ` : ""}
+                    {r.dish_type ? `${dishLabel(r.dish_type)} · ` : ""}
                     {r.source_name}
                     {r.rating !== null && ` · ${r.rating}★`}
                   </span>

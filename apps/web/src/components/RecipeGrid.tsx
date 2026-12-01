@@ -6,6 +6,7 @@ import { refusesOptimiser } from "@/lib/image-hosts";
 import type { ScoredRecipe } from "@/lib/recipes";
 import { RecipeDetail } from "./RecipeDetail";
 import { BackToTop } from "./BackToTop";
+import { dishLabel } from "@/lib/dish-label";
 
 /**
  * Every recipe, for the people who want to browse.
@@ -305,7 +306,7 @@ export function RecipeGrid({ recipes }: { recipes: ScoredRecipe[] }) {
                   {r.title}
                 </h2>
                 <p className="mt-1 text-xs text-ink-faint">
-                  {r.dish_type ? `${r.dish_type} · ` : ""}
+                  {r.dish_type ? `${dishLabel(r.dish_type)} · ` : ""}
                   {r.source_name}
                   {r.rating !== null && ` · ${r.rating}★`}
                 </p>
