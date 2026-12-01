@@ -35,42 +35,63 @@ export function BakedIt({
   // buttons up after a choice made the card look like it was still asking,
   // and on a list of twenty that is twenty open questions.
   const [editing, setEditing] = useState(false);
-  const asking = verdict === null || editing;
+  /**
+   * Three states, three explicit answers. No toggles.
+   *
+   * Pressing "Not for me" when it was already "not for me" used to withdraw
+   * the verdict and put the recipe back to untried. Nothing said so, nothing
+   * looked different, and pressing an answer twice is what somebody does when
+   * they are not sure the first press registered. The punishment for checking
+   * was losing the answer -- and on a list where the filter row only exists
+   * while a verdict does, the whole row of chips vanished with it.
+   *
+   * So setting is setting: a press writes the value on the button, every time.
+   * Going back to untried has its own button, in the menu you reach through
+   * Change, because "I have not baked this" is a real answer and not the
+   * absence of one. It is the only route back, which is the answer to "when
+   * does something go back to Not tried".
+   */
+  const choosing = verdict === null || editing;
 
-  if (asking) {
+  const choice = (
+    value: boolean | null,
+    label: string,
+    selected: boolean,
+    tone: string,
+  ) => (
+    <button
+      type="button"
+      disabled={disabled}
+      aria-pressed={selected}
+      onClick={() => {
+        onSet(value);
+        setEditing(false);
+      }}
+      className={[
+        "rounded-full border-2 px-3 py-1.5 text-xs font-semibold transition",
+        "disabled:opacity-50",
+        // The current answer is filled, in the same colour its resting chip
+        // uses. Before this it carried aria-pressed and nothing else, so a
+        // screen reader knew which one was chosen and a sighted reader did
+        // not: two identical buttons, one of them already true.
+        selected ? tone : "border-line bg-paper hover:bg-cream-deep",
+      ].join(" ")}
+    >
+      {label}
+    </button>
+  );
+
+  if (choosing) {
     return (
       <div className="flex flex-wrap items-center gap-2">
         <span className="mr-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink-faint">
           Baked it?
         </span>
-        <button
-          type="button"
-          disabled={disabled}
-          aria-pressed={verdict === true}
-          onClick={() => {
-            onSet(verdict === true ? null : true);
-            setEditing(false);
-          }}
-          className="rounded-full border-2 border-line bg-paper px-3 py-1.5 text-xs font-semibold
-                     transition hover:border-sage-deep hover:bg-cream-deep
-                     disabled:opacity-50"
-        >
-          Liked it
-        </button>
-        <button
-          type="button"
-          disabled={disabled}
-          aria-pressed={verdict === false}
-          onClick={() => {
-            onSet(verdict === false ? null : false);
-            setEditing(false);
-          }}
-          className="rounded-full border-2 border-line bg-paper px-3 py-1.5 text-xs font-semibold
-                     transition hover:border-clay-deep hover:bg-cream-deep
-                     disabled:opacity-50"
-        >
-          Not for me
-        </button>
+        {choice(true, "Liked it", verdict === true, "border-sage-deep bg-sage-deep text-paper")}
+        {choice(false, "Not for me", verdict === false, "border-line bg-cream-deep text-ink")}
+        {/* Only offered while changing an answer. With no verdict this is
+            already the state you are in, so a button for it would do nothing. */}
+        {editing && choice(null, "Haven\u2019t tried", false, "")}
         {editing && (
           <button
             type="button"
