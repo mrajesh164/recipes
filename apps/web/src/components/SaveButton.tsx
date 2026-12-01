@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { useSupabaseUser } from "@/lib/supabase-user";
 
@@ -36,7 +36,6 @@ export function SaveButton({
 }) {
   const { isSignedIn, userId } = useAuth();
   const supabase = useSupabaseUser();
-  const wrap = useRef<HTMLSpanElement>(null);
   const [saved, setSaved] = useState<boolean | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,22 +59,28 @@ export function SaveButton({
     };
   }, [supabase, userId, recipeId]);
 
-  // Asking is cancelled by clicking anywhere else, so the button never sits in
-  // a state the reader has to deal with before doing something unrelated.
+  /**
+   * Only Keep it closes the question. Not a click somewhere else.
+   *
+   * Dismiss-on-outside-click made sense when the question *was* the button --
+   * back then there was no way to say no, so clicking elsewhere had to mean
+   * it. With Remove and Keep it both on screen the stray click is no longer
+   * the escape hatch, and it actively lies: clicking the blank part of the
+   * card, which is not a control and does nothing anywhere else in the app,
+   * silently answered a question the reader had not answered. A confirmation
+   * that cancels itself when you look away is not a confirmation.
+   *
+   * Escape stays. It is the keyboard's Keep it, not a stray click, and
+   * removing it would leave a keyboard reader tabbing out of a question with
+   * no way to decline.
+   */
   useEffect(() => {
     if (!confirming) return;
-    const cancel = (e: MouseEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setConfirming(false);
-    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setConfirming(false);
     };
-    document.addEventListener("mousedown", cancel);
     document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", cancel);
-      document.removeEventListener("keydown", onKey);
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [confirming]);
 
   if (!isSignedIn) return null;
@@ -136,7 +141,6 @@ export function SaveButton({
   if (confirming) {
     return (
       <span
-        ref={wrap}
         /* w-full, so the question and its answers take a row of their own.
  
            Squeezed into the action row they sat to the right of the filled
@@ -196,7 +200,7 @@ export function SaveButton({
   }
 
   return (
-    <span ref={wrap} className="inline-flex flex-col items-start gap-1">
+    <span className="inline-flex flex-col items-start gap-1">
       <button
         type="button"
         onClick={onClick}
