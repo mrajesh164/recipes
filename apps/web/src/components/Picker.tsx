@@ -246,6 +246,18 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
         What are you after?
       </h1>
 
+      {/* The instruction, above the field rather than below it.
+ 
+          This sentence used to live under the examples, which meant the page
+          read: a question, a label, an empty box, five chips, and only then
+          what any of it was for. The one line telling you what happens when
+          you type was the sixth thing you came to. */}
+      <p className="mt-3 text-base text-ink">
+        <span className="font-bold">{recipes.length}</span> recipes in the jar.
+        Describe how you want it to turn out and I&apos;ll pick one, with the
+        reasons it fits.
+      </p>
+
       <section className="mt-6">
         <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
           <label htmlFor="q">Describe what you want</label>
@@ -551,18 +563,10 @@ function Reading({
   /** Search one of the offered words instead. */
   onTry: (phrase: string) => void;
 }) {
-  if (query.trim().length === 0) {
-    // Was "Or just scroll. Everything is below." -- written when a grid of
-    // every recipe sat underneath. Nothing is below any more, so it was
-    // pointing at thin air. The replacement also states the corpus size,
-    // which nothing else on the page does now the grid has gone.
-    return (
-      <p className="mt-6 text-base text-ink">
-        <span className="font-bold">{count}</span> recipes in the jar. Say the
-        word and I&apos;ll pick one.
-      </p>
-    );
-  }
+  // Nothing to report until something has been typed. The invitation and the
+  // corpus size now sit above the field, where they are read before the box
+  // rather than after the examples.
+  if (query.trim().length === 0) return null;
 
   if (i.empty && reading) {
     return (
