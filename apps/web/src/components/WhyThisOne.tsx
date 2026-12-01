@@ -3,7 +3,7 @@
 import { effortFor, type Interpretation, type PantryFit, type Texture } from "@recipes/core";
 import type { ScoredRecipe } from "@/lib/recipes";
 import type { RatioDistribution } from "@/lib/ratios";
-import { RangePlot, positionOf } from "./RangePlot";
+import { RangePlot } from "./RangePlot";
 
 /**
  * The evidence behind a recommendation, matched to what was actually asked.
@@ -103,14 +103,6 @@ export function WhyThisOne({
         },
       ]
     : [];
-
-  const ranked = [...plots].sort(
-    (a, b) =>
-      Math.abs(positionOf(b.values, b.picked) - 50) -
-      Math.abs(positionOf(a.values, a.picked) - 50),
-  );
-  const lead = ranked[0];
-  const rest = ranked.slice(1);
 
   return (
     <div>
