@@ -209,10 +209,30 @@ export function RecipeGrid({ recipes }: { recipes: ScoredRecipe[] }) {
         </div>
       </div>
 
+      {/* The only empty state in the app that had no way out of it.
+ 
+          It was a bare grey sentence under a still-pressed sort chip, where
+          every other empty state here -- NothingSaved, the saved filter that
+          matches nothing, the 404, the error page -- is a dashed card on paper
+          with a bold line, a supporting line, and the way back on it. A reader
+          who mistypes in the search box is the single most likely person to
+          see an empty /recipes, and the box keeps whatever they typed, so the
+          way back has to be a button that empties it. */}
       {shown.length === 0 && (
-        <p className="mt-10 text-sm text-ink-soft">
-          Nothing matches &ldquo;{filter}&rdquo;.
-        </p>
+        <div className="mt-8 rounded-2xl border-2 border-dashed border-line bg-paper px-6 py-10 text-center">
+          <p className="font-semibold">Nothing matches &ldquo;{filter.trim()}&rdquo;.</p>
+          <p className="mt-1 text-sm text-ink-soft">
+            Try a shorter word, or clear the search to see all {recipes.length}.
+          </p>
+          <button
+            type="button"
+            onClick={() => setFilter("")}
+            className="mt-5 rounded-full border-2 border-clay-deep bg-paper px-4 py-2.5 text-sm
+                       font-semibold text-clay-deep transition hover:bg-cream-deep"
+          >
+            Clear the search
+          </button>
+        </div>
       )}
 
       {/* Denser than the recommendation. Browsing is a scanning task: at three
