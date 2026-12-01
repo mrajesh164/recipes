@@ -252,8 +252,8 @@ export function SavedGrid({
               <button
                 type="button"
                 onClick={() => setOpen(open === item.id ? null : item.id)}
-                className="rounded-full px-3 py-3 text-xs font-semibold text-clay-deep
-                           transition hover:bg-cream-deep"
+                className="flex-none rounded-full border-2 border-clay-deep bg-paper px-3 py-2
+                           text-xs font-semibold text-clay-deep transition hover:bg-cream-deep"
               >
                 {/* The same words as everywhere else. "See the ratios" was a
                     third name for one idea, after "Show ingredient ratios" on

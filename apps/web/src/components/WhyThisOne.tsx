@@ -154,10 +154,13 @@ export function WhyThisOne({
              somebody who has just closed it. */
           className={`group/ratios ${askedEffort ? "mt-3" : "mt-1"} border-t border-line-soft`}
         >
+          {/* An outlined pill, not words on a surface.
+ 
+              As bare text it read as a caption that happened to be clickable,
+              which on a card of real buttons made it the one control you had to
+              guess at. The border says it is pressable before the cursor does. */}
           <summary
-            className="-mx-2 cursor-pointer list-none rounded-xl px-2 py-2.5 text-xs
-                       font-semibold text-clay-deep hover:bg-cream-deep
-                       [&::-webkit-details-marker]:hidden"
+            className="inline-flex w-fit cursor-pointer list-none items-center rounded-full border-2 border-clay-deep bg-paper px-3 py-2 text-xs font-semibold text-clay-deep transition hover:bg-cream-deep [&::-webkit-details-marker]:hidden"
           >
             <span className="group-open/ratios:hidden">Show ingredient ratios</span>
             <span className="hidden group-open/ratios:inline">Hide ingredient ratios</span>
