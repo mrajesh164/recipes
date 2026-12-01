@@ -39,7 +39,14 @@
   --sage: #9aab96;
   --sage-deep: #687a62;
   --clay: #c87f55;
-  --clay-deep: #a35f38;
+  /* Darkened from #a35f38 so it clears AA on every surface it lands on.
+     As text it was 4.86 on paper and 4.59 on cream, both fine, but five
+     controls pair it with a cream-deep hover -- Clear all, Hide, See the
+     ratios, Show ingredient ratios, Show ingredients -- and on that background
+     it was 4.17, under the 4.5 a 12 to 14px label needs. The hover was
+     spending contrast rather than adding it. At #985631 the same pairs are
+     4.78, and paper on a filled clay button goes from 4.86 to 5.57. */
+  --clay-deep: #985631;
   --butter: #e8c97a;
 
   --line: #e5dcd0;
