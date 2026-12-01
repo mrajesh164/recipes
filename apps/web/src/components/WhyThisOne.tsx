@@ -25,7 +25,6 @@ export function WhyThisOne({
   fit,
   interpretation,
   want,
-  heading = true,
   ratiosOpen = false,
 }: {
   recipe: ScoredRecipe;
@@ -40,7 +39,6 @@ export function WhyThisOne({
   /** Null in the dialog, where nothing was asked -- then ratios are the default. */
   interpretation: Interpretation | null;
   want: Texture | null;
-  heading?: boolean;
   /** True when the reader opened this panel in order to see the ratios. */
   ratiosOpen?: boolean;
 }) {
@@ -108,29 +106,7 @@ export function WhyThisOne({
 
   return (
     <div>
-      {heading && (
-        <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-ink-faint">
-          Why this one
-        </h3>
-      )}
 
-      {/* What the cupboard says, in the same shape as the effort reasons --
-          it is the same kind of statement, and giving it its own treatment
-          would make a reader weigh two things that answer one question. */}
-      {fit && fit.required > 0 && (
-        <ul className="mt-3 space-y-2">
-          <Reason
-            good={fit.missing.length === 0}
-            label={
-              fit.missing.length === 0
-                ? `You have all ${fit.required} ingredients`
-                : `You have ${fit.have} of ${fit.required} ingredients. Missing ${listed(fit.missing)}`
-            }
-          />
-        </ul>
-      )}
-
-      {askedEffort && prefs && <EffortReasons recipe={recipe} prefs={prefs} />}
 
       {/* All three behind one control, rather than one shown and two hidden.
  
@@ -203,6 +179,24 @@ export function WhyThisOne({
           )}
         </details>
       )}
+
+      {/* What the cupboard says, in the same shape as the effort reasons --
+          it is the same kind of statement, and giving it its own treatment
+          would make a reader weigh two things that answer one question. */}
+      {fit && fit.required > 0 && (
+        <ul className="mt-3 space-y-2">
+          <Reason
+            good={fit.missing.length === 0}
+            label={
+              fit.missing.length === 0
+                ? `You have all ${fit.required} ingredients`
+                : `You have ${fit.have} of ${fit.required} ingredients. Missing ${listed(fit.missing)}`
+            }
+          />
+        </ul>
+      )}
+
+      {askedEffort && prefs && <EffortReasons recipe={recipe} prefs={prefs} />}
     </div>
   );
 }

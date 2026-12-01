@@ -65,7 +65,6 @@ export function RecipeDetail({
           distribution={ratioDistribution(peers)}
           interpretation={null}
           want={null}
-          heading={false}
           ratiosOpen={ratiosOpen}
         />
       </div>

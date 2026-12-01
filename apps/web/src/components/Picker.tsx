@@ -616,8 +616,7 @@ function CloseMatches({
                   distribution={distribution}
                   interpretation={interpretation}
                   want={want}
-                  heading={false}
-                />
+                        />
               </div>
             </details>
           </li>
