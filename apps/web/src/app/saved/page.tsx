@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { supabaseForUser } from "@/lib/supabase-server-user";
 import { getRecipes } from "@/lib/recipes";
 import { SavedGrid, type SavedItem } from "@/components/SavedGrid";
@@ -78,11 +79,27 @@ async function List() {
     if (page.length < PAGE) break;
   }
 
+  // The same dashed card as every other state on this page, and the raw
+  // PostgREST message is not in it. app/error.tsx deliberately shows only the
+  // digest, for the reason that a database's own words are addressed to whoever
+  // wrote the query, not to whoever is looking for their saved cookies -- and
+  // this one printed them verbatim, where the reader could do nothing with
+  // them and had nothing to click.
   if (error) {
     return (
-      <p className="mt-6 text-sm text-pink-deep">
-        Couldn&apos;t load your saves: {error.message}
-      </p>
+      <div className="mt-8 rounded-2xl border-2 border-dashed border-line bg-paper px-6 py-10 text-center">
+        <p className="font-semibold">Couldn&apos;t open your saves.</p>
+        <p className="mt-1 text-sm text-ink-soft">
+          It is usually the database waking up. Try again in a moment.
+        </p>
+        <Link
+          href="/saved"
+          className="mt-5 inline-block rounded-full border-2 border-clay-deep bg-paper px-4 py-2.5
+                     text-sm font-semibold text-clay-deep transition hover:bg-cream-deep"
+        >
+          Try again
+        </Link>
+      </div>
     );
   }
 
@@ -101,11 +118,26 @@ async function List() {
     })
     .filter((x): x is SavedItem => x !== null);
 
+  // Every save pointed at a recipe the corpus no longer has. Rare, but it was
+  // the third bare sentence on a page whose other states are all cards, and
+  // the only one of the three with nothing to do next.
   if (items.length === 0) {
     return (
-      <p className="mt-6 text-sm text-ink-soft">
-        Your saves point at recipes that aren&apos;t in the jar any more.
-      </p>
+      <div className="mt-8 rounded-2xl border-2 border-dashed border-line bg-paper px-6 py-10 text-center">
+        <p className="font-semibold">
+          Your saves point at recipes that aren&apos;t in the jar any more.
+        </p>
+        <p className="mt-1 text-sm text-ink-soft">
+          The jar changes as recipes are added and removed.
+        </p>
+        <Link
+          href="/find"
+          className="mt-5 inline-block rounded-full bg-clay-deep px-5 py-3 text-sm font-semibold
+                     text-paper transition hover:brightness-90"
+        >
+          Find a recipe
+        </Link>
+      </div>
     );
   }
 
