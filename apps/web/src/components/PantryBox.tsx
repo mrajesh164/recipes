@@ -70,7 +70,6 @@ export function PantryBox({
   onRemove,
   onClearAll,
   changed,
-  onApply,
   asked,
 }: {
   items: string[] | null;
@@ -80,7 +79,6 @@ export function PantryBox({
   onClearAll: () => void;
   /** True when the list has been edited since the ranking last used it. */
   changed: boolean;
-  onApply: () => void;
   /** True when something has been typed in the box above, which changes what
    *  the pantry is doing and therefore what this says it is doing. */
   asked: boolean;
@@ -196,29 +194,30 @@ export function PantryBox({
           )}
       </div>
 
-      {/* The answer moves when the reader says so, not while they are still
-          describing their cupboard.
+      {/* A note, not a second button.
  
-          Adding four things one at a time re-ranked the page four times, so the
-          recommendation kept changing under someone who had not finished. The
-          box above has a Find button for the same reason; this is the same
-          bargain. The list itself still saves as it is edited -- it is the
-          reader's own data and losing an edit would be worse than staleness --
-          so this commits the ranking, not the pantry. */}
+          This used to be "Use these 5 ingredients", a filled clay button, and
+          the box above had "Find a recipe", another filled clay button. One
+          question, two submits: nothing told a reader whether both had to be
+          pressed, in which order, or what pressing only one would do.
+
+          There is one submit now and it is the one at the top, so this says
+          where it is rather than offering a rival. The promise it was there to
+          keep is unchanged -- the answer still moves only when the reader says
+          so, and adding four things one at a time still does not re-rank the
+          page four times. The list itself still saves as it is edited, because
+          it is the reader's own data and losing an edit would be worse than
+          staleness. */}
       {changed && (
         <div className="border-t-2 border-line px-5 py-4">
-          <button
-            type="button"
-            onClick={onApply}
-            className="rounded-2xl bg-clay-deep px-5 py-3 text-sm font-semibold text-paper
-                       transition hover:brightness-90"
-          >
+          <p className="text-sm text-ink-soft">
             {have.length === 0
-              ? "Use no ingredients"
-              : have.length === 1
-                ? "Use this ingredient"
-                : `Use these ${have.length} ingredients`}
-          </button>
+              ? "Your cupboard is empty."
+              : `${have.length} ingredient${have.length === 1 ? "" : "s"} ready.`}{" "}
+            <span className="font-semibold text-ink">
+              Not in the results yet. Press Find a recipe.
+            </span>
+          </p>
         </div>
       )}
     </div>

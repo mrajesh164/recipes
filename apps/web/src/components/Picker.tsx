@@ -276,10 +276,21 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
         <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-ink-faint">
           <label htmlFor="q">Describe what you want</label>
         </h2>
+      {/* One submit for the whole page.
+ 
+          The box had "Find a recipe" and the pantry card had "Use these 5
+          ingredients", both filled clay buttons, for one question. Nothing
+          said whether both needed pressing, in what order, or what happened if
+          you pressed only one -- and the two sections combine, so there was
+          never a reason for two commits.
+
+          This one takes both: what is typed and whatever the cupboard says
+          right now. */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           setQuery(draft);
+          setApplied(pantryItems ?? []);
         }}
         // Stacked on a phone, side by side from 640px.
         //
@@ -308,7 +319,10 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
         />
         <button
           type="submit"
-          disabled={draft.trim() === ""}
+          /* Enabled by either half. Disabling on an empty box would have made
+             the merged button unreachable for somebody who only edited their
+             cupboard, which is exactly the case the pantry exists for. */
+          disabled={draft.trim() === "" && !pantryChanged}
           className="flex-none rounded-2xl bg-clay-deep px-6 py-4 font-semibold text-paper
                      whitespace-nowrap transition hover:brightness-90 disabled:opacity-40
                      sm:py-0"
@@ -426,7 +440,6 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
             onRemove={remove}
             onClearAll={clearAll}
             changed={pantryChanged}
-            onApply={() => setApplied(pantryItems ?? [])}
           />
         )}
       </section>
