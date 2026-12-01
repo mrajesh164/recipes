@@ -249,7 +249,20 @@ export function SaveButton({
               : "border-line bg-paper hover:border-clay-deep hover:bg-cream-deep",
         ].join(" ")}
       >
-        {saved === null ? "…" : label}
+        {/* A shaped wait, like every other wait in the app.
+ 
+            This was a single "…" standing in for the label, which is both the
+            one loading state here that is not a skeleton and a width change:
+            the button shrank to the ellipsis and then jumped out to "Remove".
+            A bar the width of a word holds the space the word will need. */}
+        {saved === null ? (
+          <>
+            <span className="inline-block h-3 w-12 animate-pulse rounded-full bg-cream-deep align-middle" />
+            <span className="sr-only">Checking your saves</span>
+          </>
+        ) : (
+          label
+        )}
       </button>
       {error && <span className="text-xs text-pink-deep">Couldn&apos;t save: {error}</span>}
     </span>
