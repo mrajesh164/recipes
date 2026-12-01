@@ -168,161 +168,172 @@
 <header>
   <p class="eyebrow">Security pass · The Perfect Batch · MPCS 51238 · 1 December 2026</p>
   <h1>Security pass</h1>
-  <p class="oneline">What I checked, what I found, what I fixed. Every claim was
-  <strong>verified against the code</strong> rather than recalled, and the command that
-  verified it is named so it can be re-run.</p>
+  <p class="oneline">What I checked and what I found. Each section names the
+  command I used, so it can be re-run.</p>
   <div class="toc">
     <ol>
       <li><a href="#rls">Row level security</a></li>
-      <li><a href="#auth">Who is signed in</a></li>
+      <li><a href="#auth">Auth checks</a></li>
       <li><a href="#keys">Keys and env files</a></li>
-      <li><a href="#model">Model spending</a></li>
-      <li><a href="#accepted">Accepted risks</a></li>
-      <li><a href="#fresh">For a fresh review</a></li>
+      <li><a href="#spend">Model spending limits</a></li>
+      <li><a href="#risks">Accepted risks</a></li>
+      <li><a href="#review">Not yet reviewed by anyone else</a></li>
     </ol>
   </div>
 </header>
 
-<div class="facts">
-  <div class="fact"><b>6 / 6</b><span>tables with row level security enabled</span></div>
-  <div class="fact"><b>0</b><span>API routes, so no endpoint can forget its auth check</span></div>
-  <div class="fact"><b>2</b><span>environment variables the deployed app reads, both public</span></div>
-  <div class="fact"><b>1</b><span>file that references the service role key, and it runs locally</span></div>
-</div>
+<h2 id="rls">1. Row level security on every table</h2>
 
-<h2 id="rls">1 · Every table has row level security</h2>
+<p><b>How I checked.</b> Listed every <code>create table</code> across
+<code>supabase/migrations/</code>, then every <code>alter table … enable row
+level security</code>, then every <code>create policy</code>, and compared the
+three lists.</p>
 
-<p><b>Checked.</b> Listed every <code>create table</code> across
-<code>supabase/migrations/</code>, then every
-<code>alter table … enable row level security</code>, then every
-<code>create policy</code>, and compared the three lists.</p>
-
-<p><b>Found.</b> Six tables. All six have RLS enabled. None is missing a policy.</p>
+<p><b>Result.</b> Six tables. All six have RLS on. None is missing a policy.</p>
 
 <table class="wins">
-  <tr><td>recipes</td><td><span>RLS on. <code>select using (true)</code> and no write policy. Anyone reads, nobody writes.</span></td></tr>
-  <tr><td>ingredients</td><td><span>RLS on. Same: public read, no write policy.</span></td></tr>
-  <tr><td>texture_scores</td><td><span>RLS on. Same: public read, no write policy.</span></td></tr>
-  <tr><td>saved_recipes</td><td><span>RLS on. Select, insert and delete, each scoped to the reader.</span></td></tr>
-  <tr><td>pantry_items</td><td><span>RLS on. Select, insert and delete, each scoped to the reader.</span></td></tr>
-  <tr><td>recipe_feedback</td><td><span>RLS on. Select, insert, update and delete, each scoped to the reader.</span></td></tr>
+  <tr><td><code>recipes</code></td><td><span><b>select</b> only &mdash; anyone reads, nobody writes</span></td></tr>
+  <tr><td><code>ingredients</code></td><td><span><b>select</b> only &mdash; anyone reads, nobody writes</span></td></tr>
+  <tr><td><code>texture_scores</code></td><td><span><b>select</b> only &mdash; anyone reads, nobody writes</span></td></tr>
+  <tr><td><code>saved_recipes</code></td><td><span>select, insert, delete &mdash; only your own rows</span></td></tr>
+  <tr><td><code>pantry_items</code></td><td><span>select, insert, delete &mdash; only your own rows</span></td></tr>
+  <tr><td><code>recipe_feedback</code></td><td><span>select, insert, update, delete &mdash; only your own rows</span></td></tr>
 </table>
 
-<p>The three public tables have a <code>select</code> policy and <b>no</b> insert, update
-or delete policy. A missing policy denies, so the app cannot write to the corpus
-by construction rather than by convention. Writes happen only through migrations
-and the local seed script.</p>
+<p>The three public tables have a <code>select</code> policy and no insert,
+update or delete policy. A missing policy denies, so the app cannot write to the
+corpus. Writes happen through migrations and the local seed script.</p>
 
-<p>The three personal tables all compare against the JWT subject:</p>
+<p>The three personal tables compare against the JWT subject:</p>
 
 <div class="specimen">
-  <p class="said">using ((auth.jwt() -&gt;&gt; 'sub') = user_id)</p>
-  <p class="read">Eleven policy expressions use this form.</p>
-  <p class="dropped">None uses auth.uid().</p>
-  <p class="cap"><code>user_id</code> is <code>text</code>, not <code>uuid</code>, because Clerk subjects are
-  strings like <code>user_2abc…</code>. <code>auth.uid()</code> returns null for them, so a policy
-  written with it matches nothing and the app looks empty rather than broken.</p>
+  <p class="said" style="font-family: ui-monospace, Menlo, monospace; font-size: 14px;">using ((auth.jwt() -&gt;&gt; 'sub') = user_id)</p>
+  <p class="cap"><code>user_id</code> is <code>text</code>, not <code>uuid</code>,
+  because Clerk subjects are strings like <code>user_2abc…</code>.
+  <code>auth.uid()</code> returns null for them, so a policy written with it
+  matches nothing and the app looks empty rather than broken. Eleven policy
+  expressions use the JWT form; none uses <code>auth.uid()</code>.</p>
 </div>
 
-<div class="note"><b>Fixed during this pass.</b> <code>recipe_feedback</code> is new as of today.
-It ships with four policies rather than three, because a verdict is changeable
-and therefore needs <code>update</code> with both <code>using</code> and <code>with check</code>, so a row
-cannot be updated into somebody else's name.</div>
+<p><code>recipe_feedback</code> is new as of today. It has four policies rather
+than three, because a verdict can be changed, so <code>update</code> needs both
+<code>using</code> and <code>with check</code> to stop a row being updated into
+another user's name.</p>
 
-<h2 id="auth">2 · Anything that reads or changes someone's data checks who is signed in</h2>
+<h2 id="auth">2. Auth checks on anything touching someone's data</h2>
 
-<p><b>Checked.</b> Searched for API route handlers; read <code>apps/web/src/proxy.ts</code>;
-read <code>apps/web/src/lib/supabase-user.ts</code>.</p>
+<p><b>How I checked.</b> Searched for API route handlers; read
+<code>apps/web/src/proxy.ts</code> and
+<code>apps/web/src/lib/supabase-user.ts</code>.</p>
 
-<p><b>Found.</b> There are <b>no API routes at all</b>, no <code>route.ts</code> anywhere under
-<code>apps/web/src/app</code>. Data is read in server components and written from the
-browser through the Supabase client, so there is no hand-rolled endpoint whose
-auth check could be forgotten.</p>
-
-<p>Two independent protections:</p>
-
-<ul>
-  <li><b>The route gate.</b> <code>proxy.ts</code> allow-lists the public routes
-  (<code>/</code>, <code>/sign-in</code>, <code>/sign-up</code>) and calls <code>auth.protect()</code> on everything
-  else. Allow-listing means a route added later is protected unless somebody says
-  otherwise, which is the safer direction to be wrong in.</li>
-  <li><b>The caller's own token.</b> <code>supabase-user.ts</code> builds the client with
-  <code>accessToken: async () =&gt; session.getToken()</code>, so every query carries the
-  reader's Clerk JWT and row level security applies to it.</li>
-</ul>
-
-<div class="note">The second is the one that matters. The route gate stops a
-<b>page</b> from rendering; row level security stops a <b>row</b> from being returned.
-Clerk's own deprecation notice on <code>createRouteMatcher</code> makes this point:
-middleware path matching can diverge from how Next routes requests. Here, it
-diverging would cost a page, not a row.</div>
-
-<h2 id="keys">3 · Keys out of the repository, agents out of the env files</h2>
-
-<p><b>Checked.</b> <code>.gitignore</code>; <code>git ls-files</code> for anything env-shaped; a scan of
-all tracked files for secret-shaped strings; <code>.claude/settings.json</code>; every
-<code>process.env</code> read in the web app.</p>
-
-<ul>
-  <li><code>.gitignore</code> ignores <code>.env</code> and <code>.env.*</code>, with <code>!.env.example</code>
-  re-included. The only env file tracked is <code>.env.example</code>, holding variable
-  names and empty values.</li>
-  <li>No tracked file contains a live key. The only matches for <code>sk_live</code>,
-  <code>service_role</code> or a JWT shape are inside the secret scanner's own regex, in
-  <code>.githooks/pre-push</code> and <code>.github/workflows/ci.yml</code>.</li>
-  <li>The agent deny rule is present and covers writes as well as reads:
-  <code>{ "permissions": { "deny": ["Read(**/.env*)", "Edit(**/.env*)", "Write(**/.env*)"] } }</code></li>
-  <li><b>The web app reads exactly two environment variables</b>, both public by
-  design: <code>NEXT_PUBLIC_SUPABASE_URL</code> and
-  <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>. The publishable key is safe to ship
-  because row level security protects the data, not the key.</li>
-  <li><code>SUPABASE_SERVICE_ROLE_KEY</code> appears in exactly one file,
-  <code>packages/corpus/src/seed.ts</code>, which runs on my machine. It is not in Vercel
-  and the deployed app has no code path that could use it. That removes a whole
-  category of exposure from production rather than guarding it.</li>
-</ul>
-
-<p>Two scans run automatically, cheapest first: <code>.githooks/pre-push</code> refuses a
-push whose diff contains a key shape, and <code>.github/workflows/ci.yml</code> repeats the
-scan plus the typecheck and the 191 tests on every push and pull request.</p>
-
-<h2 id="model">4 · Model spending limits</h2>
-
-<p><b>Not applicable, and deliberately so.</b> The app does use an embedding model to
-read words the keyword vocabulary does not know, but it runs <b>in the browser</b>
-via <code>@huggingface/transformers</code>, loaded lazily and only when a word is genuinely
-unrecognised. There is no API key, no per-search cost, no spending cap to set,
-and no free tier that can start rate-limiting during marking. It also keeps
-working on bad kitchen wifi, which is the actual use case.</p>
-
-<p>The cost it does carry is a one-off model download from the Hugging Face CDN on
-first use: a third-party fetch at runtime, worth naming even though it carries no
-credential.</p>
-
-<h2 id="accepted">Accepted risks, stated rather than hidden</h2>
+<p><b>Result.</b> There are no API routes &mdash; no <code>route.ts</code>
+anywhere under <code>apps/web/src/app</code>. Data is read in server components
+and written from the browser through the Supabase client, so there is no
+endpoint of my own whose auth check could be missing.</p>
 
 <table class="wins">
-  <tr><td>MCP write access</td><td><span><code>.mcp.json</code> points at <code>mcp.supabase.com</code> with the project ref, which lets an agent change schema. A deliberate trade for a database that rebuilds from migrations in seconds, and the reason migrations are the source of truth and the dashboard is never edited by hand. It would not be acceptable on a database holding other people's data.</span></td></tr>
-  <tr><td>Clerk dev keys</td><td><span><code>pk_test_*</code> serves production. The course does not require a production instance. The consequence is strict usage limits, not weaker auth.</span></td></tr>
-  <tr><td>Public corpus</td><td><span>Intended. 1,385 published recipes with their sources credited, readable without an account because that is the point.</span></td></tr>
-  <tr><td>169 images unoptimised</td><td><span>Those hosts refuse Vercel's image optimiser. A performance and cost note rather than a security one, recorded because it is the one place the app bypasses a platform default.</span></td></tr>
+  <tr>
+    <td>Route gate</td>
+    <td><span><code>proxy.ts</code> allow-lists the public routes
+    (<code>/</code>, <code>/sign-in</code>, <code>/sign-up</code>) and calls
+    <code>auth.protect()</code> on everything else. A route added later is
+    protected unless it is added to the list.</span></td>
+  </tr>
+  <tr>
+    <td>The caller's token</td>
+    <td><span><code>supabase-user.ts</code> builds the client with
+    <code>accessToken: async () =&gt; session.getToken()</code>, so every query
+    carries the reader's Clerk JWT and RLS applies to it.</span></td>
+  </tr>
 </table>
 
-<h2 id="fresh">What a fresh pair of eyes should look at</h2>
+<p>If the two disagree, RLS is the one that decides. Clerk's deprecation notice
+on <code>createRouteMatcher</code> makes the same point: middleware path matching
+can diverge from how Next routes requests, so it should not be the only
+check.</p>
 
-<p>The brief asks for a fresh session to review the project. The findings above
-come from direct verification rather than from a second opinion, so the honest
-gap is that nobody has yet looked at this adversarially.</p>
+<h2 id="keys">3. Keys and env files</h2>
 
-<div class="note">The highest-value thing such a review could do is try to read
-another user's <code>saved_recipes</code>, <code>pantry_items</code> or <code>recipe_feedback</code> rows by
-forging a <code>user_id</code>, since that is the single control standing between one
-reader's data and another's.</div>
+<p><b>How I checked.</b> <code>.gitignore</code>; <code>git ls-files</code> for
+anything env-shaped; a scan of all tracked files for secret-shaped strings;
+<code>.claude/settings.json</code>; every <code>process.env</code> read in the
+web app.</p>
+
+<p><b>Result.</b></p>
+
+<ul>
+  <li><code>.gitignore</code> ignores <code>.env</code> and <code>.env.*</code>,
+  with <code>!.env.example</code> re-included. The only env file tracked is
+  <code>.env.example</code>, which holds variable names and empty values.</li>
+  <li>No tracked file contains a live key. The only matches for
+  <code>sk_live</code>, <code>service_role</code> or a JWT shape are inside the
+  secret scanner's own regex, in <code>.githooks/pre-push</code> and
+  <code>.github/workflows/ci.yml</code>.</li>
+  <li>The agent deny rule covers writes as well as reads:
+  <code>deny: ["Read(**/.env*)", "Edit(**/.env*)", "Write(**/.env*)"]</code></li>
+  <li>The web app reads two environment variables, both public by design:
+  <code>NEXT_PUBLIC_SUPABASE_URL</code> and
+  <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>. The publishable key is safe
+  to ship because RLS is what protects the data.</li>
+  <li><code>SUPABASE_SERVICE_ROLE_KEY</code> appears in one file,
+  <code>packages/corpus/src/seed.ts</code>, which runs locally. It is not in
+  Vercel, and the deployed app has no code path that reads it.</li>
+</ul>
+
+<p>Two scans run automatically: <code>.githooks/pre-push</code> refuses a push
+whose diff contains a key shape, and <code>.github/workflows/ci.yml</code>
+repeats the scan plus the typecheck and the 191 tests on every push and pull
+request.</p>
+
+<h2 id="spend">4. Model spending limits</h2>
+
+<p><b>How I checked.</b> Searched for any model SDK, API key or outbound API
+call.</p>
+
+<p><b>Result.</b> Not applicable. The app uses an embedding model to read words
+the keyword vocabulary does not know, but it runs in the browser via
+<code>@huggingface/transformers</code>, loaded only when a word is unrecognised.
+There is no API key and no per-search cost, so there is no spending cap to
+set.</p>
+
+<p>The one cost is a 22&nbsp;MB model download from the Hugging Face CDN on first
+use. That is a third-party fetch at runtime, listed here because it happens even
+though no credential is involved.</p>
+
+<h2 id="risks">Accepted risks</h2>
+
+<ul>
+  <li><b>The Supabase MCP server has write access to the database.</b>
+  <code>.mcp.json</code> points at <code>mcp.supabase.com</code> with the project
+  ref, which lets an agent change schema. The schema rebuilds from migrations in
+  seconds, which is why migrations are the source of truth and the dashboard is
+  not edited by hand. I would not make this trade on a database holding other
+  people's data.</li>
+  <li><b>Clerk development keys serve production.</b> <code>pk_test_*</code>
+  works on <code>*.vercel.app</code> and the course does not require a production
+  instance. The consequence is strict usage limits, not weaker auth.</li>
+  <li><b>The corpus is world-readable.</b> Intended: 1,385 published recipes with
+  their sources credited, readable without an account.</li>
+  <li><b>169 recipe photographs are served unoptimised</b>, because those hosts
+  refuse Vercel's image optimiser. A performance and cost note rather than a
+  security one, listed because it is the one place the app bypasses a platform
+  default.</li>
+</ul>
+
+<h2 id="review">Not yet reviewed by anyone else</h2>
+
+<p>The brief asks for a fresh session to review the project. Everything above is
+my own verification, so no one has looked at it adversarially yet. The most
+useful thing such a review could try is reading another user's
+<code>saved_recipes</code>, <code>pantry_items</code> or
+<code>recipe_feedback</code> rows by forging a <code>user_id</code>, since RLS is
+the only control between one reader's data and another's.</p>
 
 <footer>
-  Maya Rajesh · Design, Build, Ship · MPCS 51238 · Autumn 2026<br>
-  <a href="https://recipes-tan-nine.vercel.app/">recipes-tan-nine.vercel.app</a> · <a href="https://github.com/mrajesh164/recipes">github.com/mrajesh164/recipes</a>
+  Maya Rajesh · <a href="https://recipes-tan-nine.vercel.app">recipes-tan-nine.vercel.app</a>
+  · <a href="https://github.com/mrajesh164/recipes">github.com/mrajesh164/recipes</a>
 </footer>
+
 </div>
 </body>
 </html>
