@@ -52,15 +52,17 @@ const COMMON = [
  * five staples was told the makeable ones came first when they did not, and
  * the only way to find out was to count.
  *
+ * Both are short because this sits under a heading that already says what the
+ * section is. The long versions spelled out the whole bargain, which is worth
+ * saying once in a commit message and not on every render.
+ *
  * Exported so the collapsed heading and the open card say the same thing.
  */
 export function pantrySummary(count: number, asked: boolean): string {
-  const using = count === 0
-    ? "Say what is in the cupboard"
-    : `Using ${count} ingredient${count === 1 ? "" : "s"}`;
+  if (count === 0) return "Add any ingredients you have.";
   return asked
-    ? `${using}, alongside what you typed. The ones you can make are preferred.`
-    : `${using}. Recipes you can make come first, then the ones you are one thing short of.`;
+    ? `Using ${count}. The ones you can make are preferred.`
+    : `Using ${count}. Recipes you can make come first.`;
 }
 
 export function PantryBox({
