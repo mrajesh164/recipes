@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { Show } from "@clerk/nextjs";
 import { getRecipes } from "@/lib/recipes";
 import { FeatureCards } from "@/components/FeatureCards";
 

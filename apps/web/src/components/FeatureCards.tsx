@@ -95,9 +95,15 @@ export function FeatureCards({ recipes }: { recipes: ScoredRecipe[] }) {
             )}
 
             <div className="flex flex-1 flex-col p-5">
-              <h3 className="text-lg font-bold tracking-tight group-hover:text-clay-deep">
+              {/* h2, directly under the page's h1.
+ 
+                  These were h3 with no h2 anywhere on the page, so the only
+                  heading structure on the front door skipped a level: h1 at
+                  92px straight to three h3s. There is no section head between
+                  them to be the h2 -- the cards are the sections. */}
+              <h2 className="text-lg font-bold tracking-tight group-hover:text-clay-deep">
                 {f.title}
-              </h3>
+              </h2>
               <p className="mt-2 text-sm text-ink-soft">{f.blurb}</p>
             </div>
           </Link>
