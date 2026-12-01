@@ -310,14 +310,22 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
             type="button"
             onClick={() => setPantryOpen((o) => !o)}
             aria-expanded={pantryOpen}
-            className="-mr-2 flex-none rounded-full px-3 py-1.5 text-xs font-semibold
-                       text-clay-deep transition hover:bg-cream-deep"
+            // An outline pill, not a text link. Until the card is open this is
+            // the only control in the section, and a quiet word at the far
+            // right of a heading reads as a label rather than as the way in.
+            className="flex-none rounded-full border-2 border-clay-deep bg-paper px-3 py-1.5
+                       text-xs font-semibold text-clay-deep transition hover:bg-cream-deep"
           >
             {pantryOpen
               ? "Hide"
               : (pantryItems?.length ?? 0) > 0
                 ? `Show ${pantryItems!.length}`
-                : "Show"}
+                /* "Show" names the mechanism. With an empty cupboard there is
+                   nothing to show and no reason for a reader to guess this is
+                   where ingredients go, so it names the action instead. Once
+                   there is a list, "Show 5" is accurate and says how much is
+                   behind it. */
+                : "Add ingredients"}
           </button>
         </div>
 

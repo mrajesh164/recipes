@@ -59,7 +59,10 @@ const COMMON = [
  * Exported so the collapsed heading and the open card say the same thing.
  */
 export function pantrySummary(count: number, asked: boolean): string {
-  if (count === 0) return "Add any ingredients you have.";
+  // Empty, this says why rather than what. "Add any ingredients you have" was
+  // the instruction, and the button beside it now carries that; a line and a
+  // button saying the same thing twice leaves nobody to say what it is for.
+  if (count === 0) return "Recipes you can make will come first.";
   // "Using 7" on its own made the reader supply the noun from the heading two
   // lines up. Shortening the sentence was the point; dropping what the number
   // counts was overshooting it.
