@@ -60,9 +60,13 @@ const COMMON = [
  */
 export function pantrySummary(count: number, asked: boolean): string {
   if (count === 0) return "Add any ingredients you have.";
+  // "Using 7" on its own made the reader supply the noun from the heading two
+  // lines up. Shortening the sentence was the point; dropping what the number
+  // counts was overshooting it.
+  const using = `Using ${count} ingredient${count === 1 ? "" : "s"}.`;
   return asked
-    ? `Using ${count}. The ones you can make are preferred.`
-    : `Using ${count}. Recipes you can make come first.`;
+    ? `${using} The ones you can make are preferred.`
+    : `${using} Recipes you can make come first.`;
 }
 
 export function PantryBox({
