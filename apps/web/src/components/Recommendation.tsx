@@ -164,7 +164,7 @@ export function Recommendation({
               ways to look further into this recipe. Ruled and stacked, they
               are a list. */}
           {!compact && (
-          <details className="mt-1 border-t border-line-soft">
+          <details className="mt-1 border-t border-line-soft pt-2">
             {/* py-3 gets this to a 44px tap target. The proposal's own words:
                 "That rules out small tap targets" -- and a 20px summary in a
                 kitchen is exactly that. */}
