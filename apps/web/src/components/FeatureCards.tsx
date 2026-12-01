@@ -5,12 +5,27 @@ import type { ScoredRecipe } from "@/lib/recipes";
 import { BookmarkIcon } from "./icons";
 
 /**
- * What this app does, as the places where it does it.
+ * Where you can go, as pictures of what is there.
  *
  * Deliberately a list rather than three hand-written blocks: there are more
- * features coming, starting with telling it what ingredients you have, and the
- * point of a landing page that explains itself is that it keeps explaining
- * itself as the app grows. Adding one here is adding one entry.
+ * features coming, and a home page that lists its own destinations keeps
+ * listing them as the app grows. Adding one here is adding one entry.
+ *
+ * Shown to everybody, signed in or not, and that is a decision with an argument
+ * against it worth recording. All three destinations need an account, so a
+ * stranger who believes these cards meets a sign-in wall three times from three
+ * different doors, and two of the three describe a library they do not have
+ * yet. It was briefly gated to signed-in readers for exactly that reason.
+ *
+ * It is ungated because the front door has a job the objection ignores: this is
+ * the only place anybody can see the scope of what the app does, and three
+ * cards saying find, browse and keep describe that scope at a glance. The
+ * alternative on offer was one worked example, which proves one of the three
+ * works and says nothing about the other two. On a front door, breadth beats
+ * depth.
+ *
+ * So these blurbs are read by strangers. Write them for somebody who has never
+ * seen the app, not for somebody checking where they left off.
  */
 interface Feature {
   href: string;

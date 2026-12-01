@@ -38,6 +38,17 @@ export function Recommendation({
   /** Drives which evidence is shown. Null in the signed-out example. */
   interpretation: Interpretation | null;
   /** The signed-out example: a preview, not the real thing. */
+  /**
+   * No caller passes this any more.
+   *
+   * It existed for the worked example on the signed-out home page, which was
+   * removed when the three feature cards took that slot: breadth over depth on
+   * a front door. Picker is the only caller left and it renders the full card,
+   * so every `compact ?` branch below is currently unreachable. Left in place
+   * rather than torn out the night before a demo, and noted here so the next
+   * reader does not spend time working out which of two layouts they are
+   * looking at.
+   */
   compact?: boolean;
 }) {
   const mine = recipe.scores.ratios;

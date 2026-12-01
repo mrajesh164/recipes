@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { Show } from "@clerk/nextjs";
 import { getRecipes } from "@/lib/recipes";
-import { Example } from "@/components/Example";
 import { FeatureCards } from "@/components/FeatureCards";
 
 /**
@@ -67,28 +66,48 @@ export default async function Page() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 pb-24">
         <div className="dotted-rule" aria-hidden />
 
-        <FeatureCards recipes={recipes} />
+        {/* The three cards, for everybody.
+ 
+            They were briefly signed-in only, on the argument that all three
+            destinations need an account so a signed-out visitor who believes
+            them meets a sign-in wall three times from three doors. The reader
+            overruled it, and the reason is better: this page is the only place
+            anyone can see the scope of what the app does, and three cards saying
+            find, browse and keep describe that scope in a glance. One worked
+            example shows one of the three working. Breadth beats depth on a
+            front door.
 
-        {/* A visitor gets a real recommendation to look at before signing up,
-            rendered by the same component the tool uses so the demo cannot
-            drift from the thing it demonstrates. */}
-        <Suspense fallback={<ExampleSkeleton />}>
-          <Show when="signed-out">
-            <div className="mt-14">
-              <Example recipes={recipes} />
-            </div>
-          </Show>
+            So the gate comes off and the example goes. The card it rendered was
+            good proof, and proof of one feature is not what somebody deciding
+            whether to sign up is asking for.
+
+            Still inside a Suspense boundary even without a <Show>: FeatureCards
+            reads the corpus, and with Cache Components the page is partially
+            prerendered, so the boundary is what lets the static shell ship
+            before the data resolves. */}
+        <Suspense fallback={<CardsSkeleton />}>
+          <FeatureCards recipes={recipes} />
         </Suspense>
       </main>
     </>
   );
 }
 
-function ExampleSkeleton() {
+function CardsSkeleton() {
   return (
-    <div className="mt-14 animate-pulse">
-      <div className="h-7 w-72 rounded-xl bg-cream-deep" />
-      <div className="mt-6 h-56 w-full rounded-2xl bg-cream-deep" />
-    </div>
+    <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
+      {[0, 1, 2].map((n) => (
+        <li
+          key={n}
+          className="animate-pulse overflow-hidden rounded-2xl border-2 border-line bg-paper"
+        >
+          <div className="aspect-[3/1] w-full bg-cream-deep" />
+          <div className="p-5">
+            <div className="h-4 w-32 rounded-full bg-cream-deep" />
+            <div className="mt-3 h-3 w-full rounded-full bg-cream-deep" />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
