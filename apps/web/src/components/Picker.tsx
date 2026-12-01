@@ -55,6 +55,16 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
   const [draft, setDraft] = useState("");
   const [query, setQuery] = useState("");
   const box = useRef<HTMLInputElement>(null);
+  /**
+   * Pressed with nothing to go on.
+   *
+   * The button used to be disabled when both sections were empty, which is
+   * accurate and says nothing: a faded control gives no reason and no next
+   * step, and both sections really are optional, so "empty" is a state a
+   * reader can reach by just arriving. Enabled with an answer is better than
+   * disabled with none.
+   */
+  const [askedNothing, setAskedNothing] = useState(false);
 
   /**
    * Words the vocabulary did not know, read as the nearest thing it does.
@@ -415,6 +425,11 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
         id="find"
         onSubmit={(e) => {
           e.preventDefault();
+          if (draft.trim() === "" && (pantryItems?.length ?? 0) === 0) {
+            setAskedNothing(true);
+            return;
+          }
+          setAskedNothing(false);
           setQuery(draft);
           setApplied(pantryItems ?? []);
         }}
@@ -487,17 +502,20 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
         <button
           type="submit"
           form="find"
-          /* Enabled by either half. Disabling on an empty box would leave it
-             unreachable for somebody who only edited their cupboard, which is
-             the case the pantry exists for. */
-          disabled={draft.trim() === "" && !pantryChanged}
           className="w-full rounded-2xl bg-clay-deep px-6 py-4 text-lg font-semibold
-                     text-paper transition hover:brightness-90 disabled:opacity-40
-                     sm:w-auto"
+                     text-paper transition hover:brightness-90 sm:w-auto"
         >
           Find a recipe
         </button>
       </div>
+
+      {/* Said at the moment of the press, not before it. */}
+      {askedNothing && (
+        <p className="mt-3 text-sm font-semibold text-clay-deep">
+          Nothing to go on yet. Add ingredients above, or describe what you
+          want.
+        </p>
+      )}
 
       {best && (
         <Recommendation
