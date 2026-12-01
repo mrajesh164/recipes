@@ -168,10 +168,16 @@ export function Recommendation({
             {/* py-3 gets this to a 44px tap target. The proposal's own words:
                 "That rules out small tap targets" -- and a 20px summary in a
                 kitchen is exactly that. */}
-            {/* The same pill. These two were deliberately made a ruled pair,
-                so giving one an outline and leaving the other as text would
-                trade one inconsistency for another. */}
-            <summary className="inline-flex w-fit cursor-pointer list-none items-center rounded-full border-2 border-clay-deep bg-paper px-3 py-2 text-xs font-semibold text-clay-deep transition hover:bg-cream-deep [&::-webkit-details-marker]:hidden">
+            {/* Plain text with its native marker, unlike the ratios pill above
+                it. They were briefly matched, on the reasoning that a ruled
+                pair should look like a pair -- but the triangle already says
+                this opens, and a reader asked for it back. The ratios control
+                earns an outline because it is the one that looked like a
+                caption; this one never did. */}
+            {/* py-3 gets this to a 44px tap target. The proposal's own words:
+                "That rules out small tap targets" -- and a 20px summary in a
+                kitchen is exactly that. */}
+            <summary className="-mx-2 cursor-pointer rounded-xl px-2 py-3 text-sm font-medium text-clay-deep hover:bg-cream-deep">
               Ingredients
             </summary>
             {/* Bounded, with its own scroll. Twenty ingredient rows used to
