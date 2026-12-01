@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { refusesOptimiser } from "@/lib/image-hosts";
@@ -89,9 +89,23 @@ export function SavedGrid({
     return filter === "liked" ? v === true : filter === "no" ? v === false : v === null;
   });
 
-  // Nothing to filter until something has been said. Four chips over a list
-  // where every row is untried is four ways to ask the same question.
+  /**
+   * Nothing to filter until something has been said, but never pulled away
+   * mid-use.
+   *
+   * Four chips over a list where every row is untried is four ways to ask the
+   * same question, so the row waits for a verdict. The bug was the other
+   * direction: withdrawing the last verdict made the row vanish, which is how
+   * pressing one answer twice made the whole filter disappear. Keeping it
+   * while a filter is applied means it cannot be taken away while you are
+   * standing on it, and the effect below returns you to All rather than
+   * leaving you on a filter whose chips have gone.
+   */
   const anyVerdicts = counts.liked + counts.no > 0;
+  const showFilters = anyVerdicts || filter !== "all";
+  useEffect(() => {
+    if (!anyVerdicts && filter !== "all") setFilter("all");
+  }, [anyVerdicts, filter]);
   const FILTERS = [
     { key: "all", label: "All" },
     { key: "liked", label: "Liked" },
@@ -117,7 +131,7 @@ export function SavedGrid({
           count rides on the label: "Liked 3" answers the question the chip
           asks before you press it, and a chip reading 0 says so rather than
           leading you into an empty list. */}
-      {anyVerdicts && (
+      {showFilters && (
         <div className="mt-6 flex flex-wrap gap-2">
           {FILTERS.map((f) => (
             <button
