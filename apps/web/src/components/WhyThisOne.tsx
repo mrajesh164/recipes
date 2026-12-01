@@ -25,6 +25,7 @@ export function WhyThisOne({
   interpretation,
   want,
   heading = true,
+  ratiosOpen = false,
 }: {
   recipe: ScoredRecipe;
   /**
@@ -39,6 +40,8 @@ export function WhyThisOne({
   interpretation: Interpretation | null;
   want: Texture | null;
   heading?: boolean;
+  /** True when the reader opened this panel in order to see the ratios. */
+  ratiosOpen?: boolean;
 }) {
   const prefs = interpretation?.prefs;
   const askedEffort = Boolean(prefs?.quick || prefs?.easy || prefs?.popular);
@@ -145,7 +148,16 @@ export function WhyThisOne({
           arithmetic. Behind a button because the ratios are the evidence, and
           evidence is what you go and look at when you want it. */}
       {showRatios && (
-        <details className={`group ${askedEffort ? "mt-3" : "mt-1"} border-t border-line-soft`}>
+        /* open when the reader has already asked for exactly this.
+ 
+           On the recommendation the ratios are evidence you go and look at, so
+           a closed disclosure is right. Inside a panel opened by a button
+           called "See the ratios" it is a second door in front of the thing
+           just asked for: see, then show, for one intention. */
+        <details
+          open={ratiosOpen}
+          className={`group ${askedEffort ? "mt-3" : "mt-1"} border-t border-line-soft`}
+        >
           <summary
             className="-mx-2 cursor-pointer list-none rounded-xl px-2 py-2.5 text-xs
                        font-semibold text-clay-deep hover:bg-cream-deep

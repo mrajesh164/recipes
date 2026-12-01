@@ -153,11 +153,15 @@ export function SavedGrid({
               <div className="border-t border-line-soft p-4">
                 {/* The row above already carries the thumbnail, the title,
                     the source and both actions. */}
+                {/* ratiosOpen, because the button that opened this says
+                    "See the ratios". Making them press "Show ingredient
+                    ratios" after that is two doors for one intention. */}
                 <RecipeDetail
                   recipe={item.recipe}
                   all={all}
                   onClose={() => setOpen(null)}
                   identify={false}
+                  ratiosOpen
                 />
               </div>
             )}

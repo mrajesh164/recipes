@@ -35,6 +35,7 @@ export function RecipeDetail({
   all,
   onClose,
   identify = true,
+  ratiosOpen = false,
 }: {
   recipe: ScoredRecipe;
   /** The corpus. Narrowed to the same dish below. */
@@ -45,6 +46,8 @@ export function RecipeDetail({
    * it already does.
    */
   identify?: boolean;
+  /** Passed through: open the ratios rather than making them click again. */
+  ratiosOpen?: boolean;
 }) {
   // Against its own kind, not the whole corpus. A peanut butter cookie plotted
   // against five different kinds of cookie mostly shows the difference between
@@ -62,6 +65,7 @@ export function RecipeDetail({
           interpretation={null}
           want={null}
           heading={false}
+          ratiosOpen={ratiosOpen}
         />
       </div>
     </>
