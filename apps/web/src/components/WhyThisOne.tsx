@@ -270,13 +270,33 @@ function EffortReasons({
     } else if (recipe.method === "creamed") {
       reasons.push({ good: false, label: "Creamed butter, you'll want a mixer" });
     }
+    /**
+     * A band around the median, because one ingredient is not a difference.
+     *
+     * This was a straight split on the median, so 12 ingredients against a
+     * typical 11.35 came out as "more than most" -- a claim that sounds like a
+     * warning and rests on two thirds of one ingredient. The medians per dish
+     * are 10, 11, 11, 12, 12, 13 and 13 against an overall 12, so the variation
+     * between whole dish types is about three; anything inside that is noise
+     * and saying it out loud is the interface vouching for a difference it
+     * cannot see.
+     *
+     * So the count is always stated and the comparison only when it earns its
+     * place: two below to be short, three above to be long, and "about
+     * average" in between, which is the same word the ratio bars use for the
+     * same idea.
+     */
     const n = recipe.ingredients.length;
-    const short = n <= typical.ingredients;
+    const slack = 2;
+    const short = n <= typical.ingredients - slack;
+    const long = n >= typical.ingredients + slack + 1;
     reasons.push({
-      good: short,
+      good: !long,
       label: short
         ? `${n} ingredients, a short list`
-        : `${n} ingredients, more than most`,
+        : long
+          ? `${n} ingredients, more than most`
+          : `${n} ingredients, about average`,
     });
   }
 
