@@ -122,7 +122,7 @@ export function WhyThisOne({
           is the second door again: two controls, stacked, both reading "Hide
           ingredient ratios". */}
       {showRatios && ratiosOpen && plots.length > 0 && (
-        <div className={`${askedEffort ? "mt-3" : "mt-1"} border-t border-line-soft pt-2`}>
+        <div className={`${askedEffort ? "mt-3" : "mt-1"} border-t border-line-soft pt-3`}>
           <div className="divide-y divide-line-soft">
             {plots.map((pl) => (
               <RangePlot key={pl.label} {...pl} />
@@ -152,7 +152,10 @@ export function WhyThisOne({
              open is React state with onToggle rather than a bare prop, so a
              re-render of the card cannot snap the disclosure back open under
              somebody who has just closed it. */
-          className={`group/ratios ${askedEffort ? "mt-3" : "mt-1"} border-t border-line-soft`}
+          /* pt-3, because the summary is a pill now: with no padding its top
+             edge sat on the rule the border-t draws, so the button looked
+             stuck to the line rather than placed under it. */
+          className={`group/ratios ${askedEffort ? "mt-3" : "mt-1"} border-t border-line-soft pt-3`}
         >
           {/* An outlined pill, not words on a surface.
  
@@ -160,7 +163,7 @@ export function WhyThisOne({
               which on a card of real buttons made it the one control you had to
               guess at. The border says it is pressable before the cursor does. */}
           <summary
-            className="inline-flex w-fit cursor-pointer list-none items-center rounded-full border-2 border-clay-deep bg-paper px-3 py-2 text-xs font-semibold text-clay-deep transition hover:bg-cream-deep [&::-webkit-details-marker]:hidden"
+            className="inline-flex w-fit cursor-pointer list-none items-center rounded-full border-2 border-clay-deep bg-paper px-3 py-2 text-xs font-semibold text-clay-deep transition hover:bg-cream-deep [&::-webkit-details-marker]:hidden focus-visible:bg-clay-deep focus-visible:text-paper focus-visible:outline-none"
           >
             <span className="group-open/ratios:hidden">Show ingredient ratios</span>
             <span className="hidden group-open/ratios:inline">Hide ingredient ratios</span>

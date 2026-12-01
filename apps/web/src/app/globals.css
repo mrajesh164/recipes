@@ -288,7 +288,17 @@ body {
  * outline rather than a ring, so it follows the border radius of pills and
  * cards alike without each one opting in.
  */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--clay-deep);
-  outline-offset: 2px;
+@layer base {
+  /* In a layer, so a utility can override it.
+   *
+   * Unlayered CSS beats everything in @layer utilities regardless of
+   * specificity, so while this rule sat outside a layer no
+   * focus-visible:outline-none could touch it -- which is how the outlined
+   * pills ended up wearing their own border and this ring at once, a double
+   * outline round one control. Inside @layer base, components that want their
+   * own focus treatment get it and everything else still inherits this. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--clay-deep);
+    outline-offset: 2px;
+  }
 }

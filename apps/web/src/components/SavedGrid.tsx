@@ -258,7 +258,9 @@ export function SavedGrid({
                 // was px-3 py-2 text-xs, so three buttons in one row came in
                 // three different heights.
                 className="flex-none rounded-full border-2 border-clay-deep bg-paper px-4 py-3
-                           text-sm font-semibold text-clay-deep transition hover:bg-cream-deep"
+                           text-sm font-semibold text-clay-deep transition hover:bg-cream-deep
+                           focus-visible:bg-clay-deep focus-visible:text-paper
+                           focus-visible:outline-none"
               >
                 {/* The same words as everywhere else. "See the ratios" was a
                     third name for one idea, after "Show ingredient ratios" on
