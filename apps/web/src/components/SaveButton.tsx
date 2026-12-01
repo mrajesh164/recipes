@@ -170,7 +170,12 @@ export function SaveButton({
 
            items-center, not items-start: the question and the buttons share a
            centre line rather than hanging off the top of them. */
-        className="flex w-full flex-wrap items-center gap-x-3 gap-y-2"
+        /* Not w-full any more. It took a row of its own so the question and
+           its answers would share a left edge with the button above; on a wide
+           card that left the primary action alone on one line and the question
+           stranded under it. Inline it reads as one row of controls, and it
+           still wraps when the card is too narrow to hold it. */
+        className="flex flex-wrap items-center gap-x-3 gap-y-2"
       >
         <span id={`remove-${recipeId}`} className="text-sm font-semibold text-ink">
           Remove this from your saved recipes?
