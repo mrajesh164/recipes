@@ -13,10 +13,13 @@ export default async function Page() {
       </h1>
       {/* "open one to see how it compares" was describing the recommendation's
           job from the browse page, where there is nothing to compare against
-          yet and no pick to justify. Clicking a tile does open the ratios, so
-          the line now says that and stops. */}
+          yet and no pick to justify. What a tile actually opens is the ratios
+          and a way through to the source, so the line names both and stops.
+          Not "ingredient details": the panel has no ingredient list, only the
+          three ratio bars, and promising a list would be a small lie. */}
       <p className="mt-3 max-w-prose text-sm text-ink-soft">
-        Every one is a real published recipe. Click one for its ratios.
+        Every one is a real published recipe. Click one for its ratios and a
+        link to the original.
       </p>
 
       <div className="mt-8">
