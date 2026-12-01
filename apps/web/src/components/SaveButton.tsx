@@ -19,21 +19,11 @@ export function SaveButton({
   recipeId,
   savedFor,
   compact = false,
-  inSavedList = false,
   onRemoved,
 }: {
   recipeId: string;
   savedFor?: string;
   compact?: boolean;
-  /**
-   * On the Saved page, where every recipe is saved by definition.
-   *
-   * "Saved" is feedback that your click worked, which is the right word on the
-   * recommendation and in browse. On the Saved page it is a label describing
-   * the page you are already on, sitting on the one control that does the only
-   * thing you might want: taking it off the list. So there it says Remove.
-   */
-  inSavedList?: boolean;
   /**
    * Called once a delete has actually succeeded.
    *
@@ -141,7 +131,23 @@ export function SaveButton({
     if (!next) onRemoved?.();
   }
 
-  const label = saved ? (inSavedList ? "Remove" : "Saved") : "Save";
+  /**
+   * "Remove" on every surface once it is saved, not "Saved" here and "Remove"
+   * there.
+   *
+   * It read "Saved" on the recommendation and in browse, as feedback that the
+   * click had worked, and "Remove" on the saved list, where a state label
+   * would have been describing the page you were already on. Both were
+   * defensible on their own and together they were one control wearing two
+   * words, so the same button did the same thing under two names depending on
+   * which tab you were looking at.
+   *
+   * "Remove" wins because it is the one that says what the button does. The
+   * feedback is not lost: an outline Save becoming a filled Remove is a
+   * visible change of state, and it is the same bargain Follow/Unfollow makes
+   * everywhere else.
+   */
+  const label = saved ? "Remove" : "Save";
 
   /* Asked in words, with two answers.
  
@@ -224,22 +230,17 @@ export function SaveButton({
           // transition, not transition-colors: the hover darkens with a filter,
           // which transition-colors does not animate.
           "rounded-full border-2 font-semibold transition disabled:opacity-50",
-          // The sage fill says "this is saved", a state. It is wrong under the
-          // word Remove: on the saved list that put a destructive action in
-          // the affirmative colour, at the same visual weight as the filled
-          // Open the recipe beside it, which is the "actions all look equally
-          // important" problem the hierarchy pass was meant to end. Quiet
-          // outline there; Open keeps the only filled button on the card.
-          saved && !inSavedList
-            // Darkened rather than lightened. paper on sage is 2.39 and fails
-            // AA outright, so the obvious "lighten on hover" would have made
-            // the label unreadable; brightness-90 takes sage-deep from 4.55 to
-            // 5.45 instead, so the cue improves the contrast rather than
-            // spending it.
-            ? "border-sage-deep bg-sage-deep text-paper hover:brightness-90"
-            // The outline state had a hover on its border only, which is easy
-            // to miss on a 2px edge. The fill moves too now.
-            : "border-line bg-paper hover:border-clay-deep hover:bg-cream-deep",
+            // Saved is drawn by its border, not by a fill. A sage fill said
+            // "this is saved", which is a state, and it cannot carry the word
+            // Remove without painting a destructive action in the affirmative
+            // colour at the same weight as Open the recipe beside it. A clay
+            // edge marks the saved state without claiming the card's one
+            // filled button.
+            saved
+              ? "border-clay-deep bg-paper text-clay-deep hover:bg-cream-deep"
+              // The outline state had a hover on its border only, which is easy
+              // to miss on a 2px edge. The fill moves too now.
+              : "border-line bg-paper hover:border-clay-deep hover:bg-cream-deep",
         ].join(" ")}
       >
         {saved === null ? "…" : label}

@@ -21,14 +21,11 @@ import { SaveButton } from "./SaveButton";
 export function RecipeActions({
   recipe,
   savedFor,
-  inSavedList = false,
   onRemoved,
 }: {
   recipe: ScoredRecipe;
   /** The query that produced this pick, stored with the save. */
   savedFor?: string;
-  /** Passed through: on the Saved page the save control reads Remove. */
-  inSavedList?: boolean;
   /** Passed through: the saved list drops the row when the delete lands. */
   onRemoved?: () => void;
 }) {
@@ -53,7 +50,6 @@ export function RecipeActions({
       <SaveButton
         recipeId={recipe.id}
         savedFor={savedFor}
-        inSavedList={inSavedList}
         onRemoved={onRemoved}
       />
     </div>

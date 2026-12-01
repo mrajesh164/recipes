@@ -123,7 +123,6 @@ export function SavedGrid({
               <RecipeActions
                 recipe={item.recipe}
                 savedFor={item.savedFor ?? undefined}
-                inSavedList
                 onRemoved={() => drop(item.id)}
               />
               <button
