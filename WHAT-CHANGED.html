@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What changed since v1 · The Perfect Batch · Maya Rajesh</title>
+<meta name="description" content="What changed in The Perfect Batch between v1 and v2, and why.">
+<style>
+  :root {
+    --bg: #fdfbf7;
+    --panel: #ffffff;
+    --ink: #22201d;
+    --ink-soft: #5c5650;
+    --ink-faint: #6f6860;
+    --line: #e7e1d7;
+    --accent: #9c4a1a;
+    --accent-soft: #fbf0e7;
+    --pick: #2f6b4f;
+    --pick-soft: #ecf4ef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1917; --panel: #232020; --ink: #f2eee8; --ink-soft: #b9b2a8;
+      --ink-faint: #9d958a; --line: #37322e; --accent: #e0905c; --accent-soft: #2d2118;
+      --pick: #83c3a0; --pick-soft: #1d2823;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 22px 100px; background: var(--bg); color: var(--ink);
+    font: 17px/1.65 ui-sans-serif, -apple-system, "SF Pro Text", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  a { color: var(--accent); }
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
+    background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 4px;
+    overflow-wrap: break-word;
+  }
+
+  header { padding: 72px 0 8px; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 600; margin: 0 0 14px;
+  }
+  h1 {
+    font-size: 40px; line-height: 1.12; letter-spacing: -.025em;
+    margin: 0 0 18px; max-width: 16ch;
+  }
+  .oneline {
+    font-size: 24px; line-height: 1.45; color: var(--ink); margin: 0;
+    border-left: 3px solid var(--accent); padding-left: 20px;
+    letter-spacing: -.01em;
+  }
+  .oneline strong { font-weight: 700; }
+
+  h2 {
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 600;
+    margin: 64px 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+  }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p { margin: 0 0 14px; }
+  .quiet { color: var(--ink-soft); }
+  ul { margin: 0 0 14px; padding-left: 20px; }
+  li { margin-bottom: 7px; }
+  .lede { font-size: 18.5px; }
+
+  /* contents */
+  .toc {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 20px; margin: 28px 0 0; font-size: 14.5px;
+  }
+  .toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 26px; }
+  .toc li { break-inside: avoid; margin-bottom: 4px; }
+  .toc a { text-decoration: none; color: var(--ink-soft); }
+
+  /* counted facts */
+  .facts { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 22px 0 18px; }
+  .fact { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .fact b { display: block; font-size: 26px; letter-spacing: -.02em; line-height: 1.1; margin-bottom: 6px; }
+  .fact span { display: block; font-size: 13.5px; line-height: 1.45; color: var(--ink-soft); }
+
+  /* UI specimen */
+  .specimen {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 20px; margin: 22px 0; font-size: 15.5px;
+  }
+  .specimen .said { color: var(--ink); font-weight: 600; margin: 0 0 10px; }
+  .specimen .read { color: var(--pick); margin: 0 0 4px; }
+  .specimen .dropped { color: var(--ink-soft); margin: 0; }
+  .specimen .cap { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-faint); }
+
+  /* plan */
+  .band {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px;
+    margin: 40px 0 6px; padding-bottom: 8px; border-bottom: 2px solid var(--accent);
+  }
+  .band h3 { margin: 0; font-size: 20px; letter-spacing: -.015em; }
+  .band em { font-style: normal; font-size: 14px; color: var(--ink-faint); }
+  .item { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .item:last-child { border-bottom: 0; }
+  .item h4 { margin: 0 0 8px; font-size: 16.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .num {
+    flex: none; width: 26px; height: 26px; border-radius: 999px;
+    background: var(--accent); color: var(--bg);
+    font-size: 13px; font-weight: 700; line-height: 26px; text-align: center;
+  }
+  .tag {
+    font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700;
+    border-radius: 999px; padding: 3px 8px; white-space: nowrap;
+  }
+  .t-ta { color: var(--accent); background: var(--accent-soft); }
+  .t-peer { color: var(--pick); background: var(--pick-soft); }
+  .t-mine { color: var(--ink-faint); background: transparent; border: 1px solid var(--line); }
+
+  /* Status, kept visually quieter than the source tags: it says where the work
+     is, not what the work is. */
+  .st { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700;
+        border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+  .st-done { color: var(--pick); background: var(--pick-soft); }
+  .st-part { color: var(--accent); background: var(--accent-soft); }
+  .st-todo { color: var(--ink-faint); background: transparent; border: 1px dashed var(--line); }
+  .check { list-style: none; margin: 12px 0 0; padding: 0; }
+  .check li { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; font-size: 15px; }
+  .check input { margin: 3px 0 0; width: 16px; height: 16px; accent-color: var(--accent); flex: none; cursor: pointer; }
+  .check label { cursor: pointer; }
+  .check input:checked + label { color: var(--ink-faint); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+  .done-note { margin: 8px 0 0; font-size: 14px; color: var(--ink-faint); }
+  .done-note b { color: var(--ink-soft); font-weight: 600; }
+  .item p { margin: 0 0 7px; font-size: 15.5px; color: var(--ink-soft); }
+  .item p:last-child { margin-bottom: 0; }
+  .item p b { color: var(--ink); font-weight: 600; }
+  .item ul { font-size: 15.5px; color: var(--ink-soft); margin-bottom: 10px; }
+  .item ul b { color: var(--ink); font-weight: 600; }
+
+  .note {
+    background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 0 12px 12px 0; padding: 16px 18px; margin: 22px 0; font-size: 15.5px; color: var(--ink-soft);
+  }
+  .note b { color: var(--ink); }
+
+  /* two-column lists */
+  .wins { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  .wins td { padding: 13px 12px 13px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .wins tr:last-child td { border-bottom: 0; }
+  .wins td:first-child { width: 150px; white-space: normal; color: var(--ink-faint); font-weight: 600; font-size: 14px; }
+  .wins span { color: var(--ink-soft); }
+  .wins b { color: var(--ink); font-weight: 600; }
+
+  footer { margin-top: 72px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--ink-faint); font-size: 14px; }
+  footer a { text-decoration: none; }
+
+  @media (max-width: 440px) {
+    header { padding-top: 48px; }
+    h1 { font-size: 32px; }
+    .oneline { font-size: 20px; padding-left: 16px; }
+    .wins td:first-child { width: 104px; }
+    .toc ol { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">What changed · The Perfect Batch · MPCS 51238 · 1 December 2026</p>
+  <h1>What changed since v1</h1>
+  <p class="oneline">210 commits since the v1 submission. The order below is the
+  order the work happened in, and <strong>that order was itself the main decision</strong>.</p>
+  <div class="toc">
+    <ol>
+      <li><a href="#order">The judgement that set the order</a></li>
+      <li><a href="#corpus">One dish became five kinds</a></li>
+      <li><a href="#plots">The plots became readable</a></li>
+      <li><a href="#search">The box stopped being a dead end</a></li>
+      <li><a href="#features">Two features people asked for</a></li>
+      <li><a href="#states">States that did not exist</a></li>
+      <li><a href="#a11y">Accessibility, computed</a></li>
+      <li><a href="#removed">What was taken out</a></li>
+      <li><a href="#accepted">Known and accepted</a></li>
+    </ol>
+  </div>
+</header>
+
+<h2 id="order">The judgement that set the order</h2>
+
+<div class="facts">
+  <div class="fact"><b>7 of 10</b><span>TA points were about hierarchy, scatter, or not knowing where to look</span></div>
+  <div class="fact"><b>1</b><span>was a feature request</span></div>
+  <div class="fact"><b>1,385</b><span>recipes now, from 325 chocolate chip cookies</span></div>
+  <div class="fact"><b>191</b><span>tests, green on every push</span></div>
+</div>
+
+<p>So v2 led with a design pass and queued the features behind it. The reasoning
+was not sequencing for its own sake: <b>adding a pantry filter to a scattered
+interface gives you a scattered interface with a pantry filter.</b> Every feature
+people asked for puts at least one more control on a surface three separate
+people had already called hard to read. Deciding where controls live is a
+precondition for adding any.</p>
+
+<p class="quiet">It also happens to be the graded surface.</p>
+
+<h2 id="corpus">1 · The corpus went from one dish to five kinds</h2>
+
+<p>v1 had 325 chocolate chip cookies. v2 has <b>1,385 recipes</b> across cookies,
+brownies, muffins, quick breads and scones, classified into eleven dish types:
+muffin 365, brownie 251, chocolate chip 183, scone 153, banana bread 110,
+blondie 85, oatmeal 77, peanut butter 55, sugar 38, snickerdoodle 10,
+pumpkin bread 2.</p>
+
+<p><b>Why.</b> One dish proved the idea and then capped it: "which recipe should I
+use" is not a question about cookies. The comparison only means anything within a
+kind, so every ratio range, every effort median and every "more than most" is
+computed per dish rather than across the jar.</p>
+
+<div class="note"><b>What it cost.</b> Two silent bugs, both found by checking rather
+than by noticing. <b>87 of 104 blondies</b> were being discarded because the
+title-matching rule appended the category noun, so a blondie had to call itself a
+brownie to survive. And three separate read paths were truncated at exactly
+<b>1,000 rows</b> by PostgREST's cap, which does not error: the request succeeds,
+<code>error</code> is null, and the rows past the cap are simply absent. The app reported
+"scroll all 1000" while the table held 1,389.</div>
+
+<h2 id="plots">2 · The plots became readable</h2>
+
+<p>The hardest item on the list, and it took four attempts: a 313-dot strip, then
+a histogram, then a position track, then words.</p>
+
+<p>The dots were the problem the TA named. The histogram was worse in a way worth
+recording: the highlighted bar was sized by how many recipes shared its bin, so a
+recipe at the 91st percentile rendered as a <b>4px sliver</b> while the grey bars
+towered over it. The thing you were meant to look at was the hardest to see.</p>
+
+<div class="specimen">
+  <p class="said">Butter &nbsp;<span style="color:var(--accent)">more than most</span></p>
+  <p class="cap" style="margin-top:10px;border:0;padding:0">What shipped says where a recipe sits in words, over a
+  track filled to that position. The numbers went because they were arithmetic
+  the reader had to do: "Sugar per 100 g flour 47 g" above a bar labelled 18 g
+  and 173 g is four figures for one fact.</p>
+</div>
+
+<h2 id="search">3 · The search box stopped being a dead end</h2>
+
+<p>v1 reported what it had ignored, which is honest and useless. v2 reads unknown
+words in three tiers, each running only when the one before finds nothing:
+keyword matching, a misspelling check, then a 22 MB embedding model that runs
+<b>in the browser</b> and is fetched only when a word is genuinely unknown.</p>
+
+<table class="wins">
+  <tr><td>above 0.60</td><td><span>applied, and shown as an inference: "read stodgy as fudgy"</span></td></tr>
+  <tr><td>0.45 to 0.60</td><td><span>offered as a question, with the nearest few as buttons</span></td></tr>
+  <tr><td>below 0.45</td><td><span>an honest answer with somewhere to go: "I'm not sure about hello. Try a different word, or pick one of these."</span></td></tr>
+</table>
+
+<p>The floor moved from 0.40 to 0.45 after measuring what 0.40 let through:
+<b>"hello" was being offered "blondie" at 0.417</b> and "asdfgh" was offered "gooey"
+at 0.417. The same number twice is this model's floor for no relationship at all,
+and the near-misses worth keeping sit above it: "stodgy" to fudgy at 0.479,
+"cozy" to pillowy at 0.503.</p>
+
+<p>Negation is acted on rather than dropped. "Not cakey" removes the recipes that
+lead with cakey instead of being reported as not understood.</p>
+
+<h2 id="features">4 · Two features, from what people asked for</h2>
+
+<div class="item">
+  <h4><span class="num">1</span> Cooking from what you have <span class="tag t-peer">peers</span></h4>
+  <p>The most-requested thing, and already first in the submitted plan's own list.
+  Ingredients you have are matched against parsed ingredient lines; water and salt
+  are assumed. With a query it nudges (+0.15 if you can make it, +0.08 one short);
+  on its own it orders the list.</p>
+</div>
+
+<div class="item">
+  <h4><span class="num">2</span> Did it work <span class="tag t-peer">peers</span></h4>
+  <p>The first table in this project that records a judgement rather than a
+  measurement, and the first real write surface after saves. Liked, not for me, or
+  not tried, with the saved list filterable by all four states.</p>
+  <p><b>Nothing in the ranking reads it, and the copy does not pretend otherwise.</b></p>
+</div>
+
+<h2 id="states">5 · States that did not exist</h2>
+
+<p>v1 had <b>no error boundary anywhere</b>. <code>getRecipes()</code> throws on a Supabase
+error, two routes await it without catching, and the project's own plan records
+that Supabase pauses a free project after a week of inactivity. So the most
+likely way for this app to break was also the one that produced an unstyled stack
+trace, on the two routes that matter most.</p>
+
+<p>v2 adds a designed error page, a 404, loading skeletons for the two routes that
+carry the most data, and empty states for the saved list and for a filter that
+matches nothing. The error and empty states share one treatment, because they are
+the same design problem from two sides.</p>
+
+<h2 id="a11y">6 · Accessibility, computed rather than eyeballed</h2>
+
+<p>Every text colour was measured against WCAG AA with the ratio computed from the
+real hex values. <b>362 text elements across four pages, none below AA.</b></p>
+
+<table class="wins">
+  <tr><td>--clay-deep</td><td><span><code>#a35f38</code> to <code>#985631</code>. Five controls pair it with a cream hover, where it measured <b>4.17</b>, under the 4.5 a 14px label needs. The hover was spending contrast rather than adding it. Now 4.78.</span></td></tr>
+  <tr><td>--ink-faint</td><td><span><code>#797066</code> to <code>#736a60</code>. The section labels cleared AA by <b>0.01</b>, which is passing with no margin at all. Now 4.93.</span></td></tr>
+</table>
+
+<p>Every control also gained one focus ring in the app's own colour, replacing
+Chrome's blue default: the one colour on the page that is not in the palette.</p>
+
+<h2 id="removed">7 · What was taken out</h2>
+
+<p><b>Review quotes.</b> v1 and most of v2 showed a real sentence from a recipe's
+reviews containing the word you asked for. Measured across twelve ordinary
+queries it appeared for <b>four</b>. A piece of evidence that shows up a third of
+the time is not evidence, it is luck.</p>
+
+<div class="note">Removing it forced a second removal that mattered more: a hidden
+<b>+0.08 ranking bonus</b> for recipes whose reviews corroborated the query. Its own
+comment admitted it existed to make the quote appear more often. With no quote it
+was moving recipes by an amount nobody could see for a reason nobody could read,
+and the rule this project set itself is that every ranking decision can be
+explained by something visible on the screen.</div>
+
+<h2 id="accepted">Known and accepted</h2>
+
+<table class="wins">
+  <tr><td>Ingredient resolution</td><td><span>88% of recipes have flour, fat and sugar resolved, which is what the scoring needs. The rest score on fewer signals and say so with a "weaker guess" note.</span></td></tr>
+  <tr><td>169 photographs</td><td><span>Bypass Vercel's image optimiser, because those three hosts refuse its datacentre IPs. Found by testing every image, not by noticing.</span></td></tr>
+  <tr><td>209 of 210 commits</td><td><span>Went straight to main. CI runs the secret scan, the typecheck and the 191 tests on every push, but the slice-0 promise that every slice would arrive as a pull request closing an issue is not true. This is the clearest gap between the plan and the work.</span></td></tr>
+  <tr><td>Live web search</td><td><span>Parked, unchanged from the submitted plan. Every number here rests on ingredient lines converting to grams over a corpus that was harvested and checked, measured at 94% on the v1 corpus. Trusting an arbitrary page at request time gives that up, and a recommendation with unverified measurements behind it is worse than a smaller library.</span></td></tr>
+</table>
+
+<footer>
+  Maya Rajesh · Design, Build, Ship · MPCS 51238 · Autumn 2026<br>
+  <a href="https://recipes-tan-nine.vercel.app/">recipes-tan-nine.vercel.app</a> · <a href="https://github.com/mrajesh164/recipes">github.com/mrajesh164/recipes</a>
+</footer>
+</div>
+</body>
+</html>
