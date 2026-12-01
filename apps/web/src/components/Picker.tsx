@@ -127,17 +127,24 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
    * four times, so the recommendation kept changing under someone who had not
    * finished describing their cupboard yet.
    *
-   * The box above has a Find button for exactly this reason; this is the same
-   * bargain. Starts in step with the saved list, so a returning reader sees
-   * their pantry already applied rather than having to re-confirm it.
+   * Starts empty, applied to nothing.
+   *
+   * It used to start in step with the saved list, on the reasoning that a
+   * returning reader should not have to re-confirm their own cupboard. That
+   * was defensible when the pantry was an equal half of the page, and it is
+   * not any more: reloading produced a full recommendation with an empty box
+   * and an untouched button, so the page answered a question nobody had asked
+   * on this visit, and the one control that is supposed to produce answers had
+   * nothing to do with it.
+   *
+   * Nothing is lost. The list is still loaded and still on screen, the heading
+   * still counts it, and the card says it is ready and waiting on the button,
+   * so a returning reader is one press from where they used to land. What has
+   * gone is the page deciding for them.
    */
-  const [applied, setApplied] = useState<string[] | null>(null);
-  useEffect(() => {
-    if (applied === null && pantryItems !== null) setApplied(pantryItems);
-  }, [applied, pantryItems]);
+  const [applied, setApplied] = useState<string[]>([]);
 
   const pantryChanged =
-    applied !== null &&
     pantryItems !== null &&
     (applied.length !== pantryItems.length ||
       applied.some((item, n) => item !== pantryItems[n]));
@@ -215,7 +222,7 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
   const pantryOn = (applied?.length ?? 0) > 0;
   const fitOf = (r: ScoredRecipe) =>
     pantryFit(
-      applied ?? [],
+      applied,
       r.ingredients.map((i) => ({ raw: i.raw_text, canonicalName: i.canonical_name })),
     );
   const shortfallOf = (r: ScoredRecipe) =>
@@ -412,8 +419,8 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
           >
             {pantryOpen
               ? "Hide"
-              : applied && applied.length > 0
-                ? `Show ${applied.length}`
+              : (pantryItems?.length ?? 0) > 0
+                ? `Show ${pantryItems!.length}`
                 : "Show"}
           </button>
         </div>
@@ -427,7 +434,9 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
             is the invitation instead. */}
         {!pantryOpen && (
           <p className="mt-2 text-sm text-ink-soft">
-            {pantrySummary(applied?.length ?? 0, asked)}
+            {pantryChanged && (pantryItems?.length ?? 0) > 0
+              ? `${pantryItems!.length} ingredient${pantryItems!.length === 1 ? "" : "s"} ready. Not in the results yet. Press Find a recipe.`
+              : pantrySummary(applied.length, asked)}
           </p>
         )}
 
