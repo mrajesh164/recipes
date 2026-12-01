@@ -138,6 +138,25 @@ export function RecipeGrid({ recipes }: { recipes: ScoredRecipe[] }) {
     };
   }, [open]);
 
+  // Bring the panel on screen once it is open.
+  //
+  // Measured at 390x664: tapping the first tile put the panel at top 683 with
+  // the fold ending at 664, and nothing moved -- the same "these don't open"
+  // failure the anchor maths was written to fix, back again at two columns,
+  // where a single tile row is ~245px and fills most of the fold. Hanging the
+  // panel off the clicked row is right; it just isn't enough when the row
+  // itself is the whole screen.
+  //
+  // block "nearest" scrolls only as far as it must, so at four and five
+  // columns -- where the panel already lands in view -- the page does not move
+  // at all, and a reader on a laptop sees exactly what they saw before.
+  useEffect(() => {
+    if (!open) return;
+    document
+      .querySelector<HTMLElement>("[data-recipe-panel]")
+      ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [open, anchor]);
+
   const page = shown.slice(0, visible);
   const openRecipe = page.find((r) => r.id === open) ?? null;
 
@@ -282,6 +301,10 @@ export function RecipeGrid({ recipes }: { recipes: ScoredRecipe[] }) {
                 setOpen(open === r.id ? null : r.id);
               }}
               aria-expanded={open === r.id}
+              // Named so a screen reader can follow the tile to the thing it
+              // opened; only while it exists, since the panel is unmounted
+              // when closed.
+              aria-controls={open === r.id ? `recipe-panel-${r.id}` : undefined}
               className="group block h-full w-full overflow-hidden rounded-2xl border border-line
                          bg-paper text-left transition-colors hover:border-pink-deep
                          aria-expanded:border-clay-deep"
@@ -302,9 +325,15 @@ export function RecipeGrid({ recipes }: { recipes: ScoredRecipe[] }) {
                 </div>
               )}
               <div className="p-3">
-                <h2 className="text-sm font-bold leading-snug tracking-tight group-hover:text-clay-deep">
+                {/* h3, under the kind's h2.
+ 
+                    These were h2 as well, so a kind header and the tiles it
+                    groups sat at the same level and at the same 14px -- the
+                    grouping carried no hierarchy, semantic or visual, beyond a
+                    rule under the header. */}
+                <h3 className="text-sm font-bold leading-snug tracking-tight group-hover:text-clay-deep">
                   {r.title}
-                </h2>
+                </h3>
                 <p className="mt-1 text-xs text-ink-faint">
                   {r.dish_type ? `${dishLabel(r.dish_type)} · ` : ""}
                   {r.source_name}
@@ -352,6 +381,7 @@ export function RecipeGrid({ recipes }: { recipes: ScoredRecipe[] }) {
                expanded, having never been asked to. Closing and reopening the
                same one already resets it, because the node unmounts. */
             key={openRecipe.id}
+            id={`recipe-panel-${openRecipe.id}`}
             data-recipe-panel
             className="absolute z-30 drop-shadow-xl"
             style={{ top: anchor.top, left: anchor.left, width: anchor.width }}
