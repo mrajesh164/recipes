@@ -225,7 +225,25 @@ export function SavedGrid({
 
             {/* The action row, same component and same order as everywhere
                 else, on a ruled footer so it is in one place on every row. */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft px-4 py-3">
+            {/* items-start, so "See the ratios" keeps its place.
+ 
+                Opening the remove confirmation makes the left-hand group two
+                rows tall, and centred alignment split the difference by
+                dropping the ratios link half that distance -- a control moving
+                because something unrelated beside it grew. Anchored to the top
+                it stays where it was, and the question grows downward into
+                space that was empty.
+
+                A grid rather than a wrapping flex row, which is what actually
+                moved it: the confirmation is a full-width block inside the
+                left-hand group, so that group claimed the whole row and the
+                ratios link had nowhere to sit but the next line. Two columns
+                cannot wrap -- the left grows downward, the right stays put.
+                One column below 640px, where they would not fit side by side.
+
+                Its padding matches the buttons so the two read as level at
+                rest rather than top-aligned-and-slightly-high. */}
+            <div className="grid grid-cols-1 items-start gap-3 border-t border-line-soft px-4 py-3 sm:grid-cols-[1fr_auto]">
               <RecipeActions
                 recipe={item.recipe}
                 savedFor={item.savedFor ?? undefined}
@@ -234,7 +252,8 @@ export function SavedGrid({
               <button
                 type="button"
                 onClick={() => setOpen(open === item.id ? null : item.id)}
-                className="rounded-full px-3 py-2 text-xs font-semibold text-clay-deep hover:bg-cream-deep"
+                className="rounded-full px-3 py-3 text-xs font-semibold text-clay-deep
+                           transition hover:bg-cream-deep"
               >
                 {open === item.id ? "Hide the ratios" : "See the ratios"}
               </button>
