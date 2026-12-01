@@ -255,7 +255,10 @@ export function SavedGrid({
                 className="rounded-full px-3 py-3 text-xs font-semibold text-clay-deep
                            transition hover:bg-cream-deep"
               >
-                {open === item.id ? "Hide the ratios" : "See the ratios"}
+                {/* The same words as everywhere else. "See the ratios" was a
+                    third name for one idea, after "Show ingredient ratios" on
+                    the recommendation and in browse. */}
+                {open === item.id ? "Hide ingredient ratios" : "Show ingredient ratios"}
               </button>
             </div>
 

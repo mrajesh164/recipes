@@ -124,7 +124,7 @@ export function WhyThisOne({
             label={
               fit.missing.length === 0
                 ? `You have all ${fit.required} ingredients`
-                : `You have ${fit.have} of ${fit.required}. Missing ${listed(fit.missing)}`
+                : `You have ${fit.have} of ${fit.required} ingredients. Missing ${listed(fit.missing)}`
             }
           />
         </ul>
@@ -141,7 +141,21 @@ export function WhyThisOne({
           sits in words, so three of them read as a list instead of as
           arithmetic. Behind a button because the ratios are the evidence, and
           evidence is what you go and look at when you want it. */}
-      {showRatios && (
+      {/* Opened from a button that already said "Show ingredient ratios", the
+          plots go straight in. A disclosure inside a panel opened to show them
+          is the second door again: two controls, stacked, both reading "Hide
+          ingredient ratios". */}
+      {showRatios && ratiosOpen && plots.length > 0 && (
+        <div className={`${askedEffort ? "mt-3" : "mt-1"} border-t border-line-soft pt-2`}>
+          <div className="divide-y divide-line-soft">
+            {plots.map((pl) => (
+              <RangePlot key={pl.label} {...pl} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {showRatios && !ratiosOpen && (
         /* open when the reader has already asked for exactly this.
  
            On the recommendation the ratios are evidence you go and look at, so
