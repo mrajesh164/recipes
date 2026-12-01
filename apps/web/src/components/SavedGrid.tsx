@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { refusesOptimiser } from "@/lib/image-hosts";
@@ -90,22 +90,22 @@ export function SavedGrid({
   });
 
   /**
-   * Nothing to filter until something has been said, but never pulled away
-   * mid-use.
+   * Always there, as long as there is a list to filter.
    *
-   * Four chips over a list where every row is untried is four ways to ask the
-   * same question, so the row waits for a verdict. The bug was the other
-   * direction: withdrawing the last verdict made the row vanish, which is how
-   * pressing one answer twice made the whole filter disappear. Keeping it
-   * while a filter is applied means it cannot be taken away while you are
-   * standing on it, and the effect below returns you to All rather than
-   * leaving you on a filter whose chips have gone.
+   * This row used to wait for a verdict, on the reasoning that four ways to
+   * filter an all-untried list is four ways to ask the same question. That
+   * reasoning was about the chips and not about the reader, and it produced
+   * chrome that came and went: recording the only verdict made the row appear,
+   * and setting it back to "Haven't tried" made the row vanish, which reads as
+   * the page breaking rather than as a tidy-up. Twice reported, both times as a
+   * bug, which is the right verdict on it.
+   *
+   * It is also not true that the chips say nothing on an untried list. "All 2,
+   * Liked 0, Not for me 0, Not tried 2" is an accurate account of where that
+   * list has got to, and it is the same account in the same place whatever the
+   * counts are. A control that is sometimes redundant beats one that disappears.
    */
-  const anyVerdicts = counts.liked + counts.no > 0;
-  const showFilters = anyVerdicts || filter !== "all";
-  useEffect(() => {
-    if (!anyVerdicts && filter !== "all") setFilter("all");
-  }, [anyVerdicts, filter]);
+  const showFilters = here.length > 0;
   const FILTERS = [
     { key: "all", label: "All" },
     { key: "liked", label: "Liked" },
