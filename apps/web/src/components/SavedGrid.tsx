@@ -9,6 +9,7 @@ import { RecipeDetail } from "./RecipeDetail";
 import { RecipeActions } from "./RecipeActions";
 import { BakedIt } from "./BakedIt";
 import { useFeedback } from "@/lib/feedback-store";
+import { NothingSaved } from "./NothingSaved";
 
 export interface SavedItem {
   /** The row in saved_recipes, not the recipe. */
@@ -113,6 +114,11 @@ export function SavedGrid({
     { key: "untried", label: "Not tried" },
   ] as const;
 
+  // The last row removed means an empty list, not a filter with no matches.
+  // Saying so here rather than leaving it to the refresh is what stops the
+  // wrong card appearing in between.
+  if (here.length === 0) return <NothingSaved />;
+
   return (
     <div>
       {/* Rows, not a four-across grid of tiles.
@@ -154,7 +160,7 @@ export function SavedGrid({
 
       {/* A filter that matches nothing says so, with the way back on it. The
           grid would otherwise be an unexplained blank under a pressed chip. */}
-      {visible.length === 0 && (
+      {here.length > 0 && visible.length === 0 && (
         <div className="mt-8 rounded-2xl border-2 border-dashed border-line bg-paper px-6 py-10 text-center">
           <p className="font-semibold">
             {filter === "liked"

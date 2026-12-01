@@ -1,8 +1,8 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { supabaseForUser } from "@/lib/supabase-server-user";
 import { getRecipes } from "@/lib/recipes";
 import { SavedGrid, type SavedItem } from "@/components/SavedGrid";
+import { NothingSaved } from "@/components/NothingSaved";
 
 export const metadata = { title: "Saved recipes" };
 
@@ -86,22 +86,7 @@ async function List() {
     );
   }
 
-  if (data.length === 0) {
-    return (
-      <div className="mt-8 rounded-2xl border-2 border-dashed border-line bg-paper px-6 py-10 text-center">
-        <p className="font-semibold">Nothing saved yet.</p>
-        <p className="mt-1 text-sm text-ink-soft">
-          Find a recipe you like and hit Save.
-        </p>
-        <Link
-          href="/"
-          className="mt-5 inline-block rounded-full bg-clay-deep px-5 py-3 text-sm font-semibold text-paper transition hover:brightness-90"
-        >
-          Find a recipe
-        </Link>
-      </div>
-    );
-  }
+  if (data.length === 0) return <NothingSaved />;
 
   const recipes = await getRecipes();
   const byId = new Map(recipes.map((r) => [r.id, r]));
