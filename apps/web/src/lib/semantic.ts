@@ -49,8 +49,20 @@ const CONFIDENT = 0.6;
  * refusing them and then saying "I couldn't read anything in that" is a dead
  * end, and a dead end is the thing the TA's note was actually about. The same
  * numbers that are too weak to act on are strong enough to ask about.
+ *
+ * Raised from 0.40 after measuring what 0.40 offered. Typing "hello" was asked
+ * "did you mean blondie?" and "asdfgh" was asked "did you mean gooey?" -- both
+ * at 0.417, which looks like this model's floor for no relationship at all.
+ * Meanwhile the near-misses worth keeping sit above it: "stodgy" to fudgy at
+ * 0.479, "cozy" to pillowy at 0.503. 0.45 separates those two groups, so a
+ * word with nothing behind it stops being offered a guess and gets told so
+ * instead.
+ *
+ * It does not separate everything -- "tuesday" still reaches "same day" at
+ * 0.558 -- but an offer that is comprehensible is a different thing from an
+ * offer that is noise, and this cuts the noise.
  */
-const WORTH_ASKING = 0.40;
+const WORTH_ASKING = 0.45;
 
 type Loaded = {
   embed: (s: string) => Promise<number[]>;
