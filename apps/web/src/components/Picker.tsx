@@ -426,9 +426,14 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
             is the invitation instead. */}
         {!pantryOpen && (
           <p className="mt-2 text-sm text-ink-soft">
-            {pantryChanged && (pantryItems?.length ?? 0) > 0
-              ? `${pantryItems!.length} ingredient${pantryItems!.length === 1 ? "" : "s"} ready. Not in the results yet. Press Find a recipe.`
-              : pantrySummary(applied.length, asked)}
+            {/* Counted off the list, not off what the ranking last used.
+ 
+                Reading it from `applied` meant Clear all emptied the chips and
+                left the line saying "Using 5 ingredients" -- defensible, since
+                the ranking really was still using five, and useless, because
+                the five it named were no longer on screen to point at. A line
+                under a list should describe that list. */}
+            {pantrySummary(pantryItems?.length ?? 0, asked)}
           </p>
         )}
 
@@ -440,7 +445,6 @@ export function Picker({ recipes }: { recipes: ScoredRecipe[] }) {
             onAdd={add}
             onRemove={remove}
             onClearAll={clearAll}
-            changed={pantryChanged}
           />
         )}
       </section>

@@ -75,7 +75,6 @@ export function PantryBox({
   onAdd,
   onRemove,
   onClearAll,
-  changed,
   asked,
 }: {
   items: string[] | null;
@@ -83,8 +82,6 @@ export function PantryBox({
   onAdd: (item: string) => void;
   onRemove: (item: string) => void;
   onClearAll: () => void;
-  /** True when the list has been edited since the ranking last used it. */
-  changed: boolean;
   /** True when something has been typed in the box above, which changes what
    *  the pantry is doing and therefore what this says it is doing. */
   asked: boolean;
@@ -200,32 +197,6 @@ export function PantryBox({
           )}
       </div>
 
-      {/* A note, not a second button.
- 
-          This used to be "Use these 5 ingredients", a filled clay button, and
-          the box above had "Find a recipe", another filled clay button. One
-          question, two submits: nothing told a reader whether both had to be
-          pressed, in which order, or what pressing only one would do.
-
-          There is one submit now and it is the one at the top, so this says
-          where it is rather than offering a rival. The promise it was there to
-          keep is unchanged -- the answer still moves only when the reader says
-          so, and adding four things one at a time still does not re-rank the
-          page four times. The list itself still saves as it is edited, because
-          it is the reader's own data and losing an edit would be worse than
-          staleness. */}
-      {changed && (
-        <div className="border-t-2 border-line px-5 py-4">
-          <p className="text-sm text-ink-soft">
-            {have.length === 0
-              ? "Your cupboard is empty."
-              : `${have.length} ingredient${have.length === 1 ? "" : "s"} ready.`}{" "}
-            <span className="font-semibold text-ink">
-              Not in the results yet. Press Find a recipe.
-            </span>
-          </p>
-        </div>
-      )}
     </div>
   );
 }
