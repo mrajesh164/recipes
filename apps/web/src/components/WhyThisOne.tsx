@@ -3,6 +3,7 @@
 import { effortFor, type Interpretation, type PantryFit, type Texture } from "@recipes/core";
 import type { ScoredRecipe } from "@/lib/recipes";
 import type { RatioDistribution } from "@/lib/ratios";
+import { useState } from "react";
 import { RangePlot } from "./RangePlot";
 
 /**
@@ -43,6 +44,7 @@ export function WhyThisOne({
   /** True when the reader opened this panel in order to see the ratios. */
   ratiosOpen?: boolean;
 }) {
+  const [ratiosShown, setRatiosShown] = useState(ratiosOpen);
   const prefs = interpretation?.prefs;
   const askedEffort = Boolean(prefs?.quick || prefs?.easy || prefs?.popular);
   const askedTexture = want !== null;
@@ -147,16 +149,28 @@ export function WhyThisOne({
            called "See the ratios" it is a second door in front of the thing
            just asked for: see, then show, for one intention. */
         <details
-          open={ratiosOpen}
-          className={`group ${askedEffort ? "mt-3" : "mt-1"} border-t border-line-soft`}
+          open={ratiosShown}
+          onToggle={(e) => setRatiosShown(e.currentTarget.open)}
+          /* A named group, because this sits inside another one.
+ 
+             Each runners-up row is its own <details className="group">, and
+             group-open: matches any open ancestor carrying "group" -- so once
+             a row was expanded, the label inside it read "Hide ingredient
+             ratios" for ever, whatever its own disclosure was doing. Naming
+             this one ties its labels to its own state.
+
+             open is React state with onToggle rather than a bare prop, so a
+             re-render of the card cannot snap the disclosure back open under
+             somebody who has just closed it. */
+          className={`group/ratios ${askedEffort ? "mt-3" : "mt-1"} border-t border-line-soft`}
         >
           <summary
             className="-mx-2 cursor-pointer list-none rounded-xl px-2 py-2.5 text-xs
                        font-semibold text-clay-deep hover:bg-cream-deep
                        [&::-webkit-details-marker]:hidden"
           >
-            <span className="group-open:hidden">Show ingredient ratios</span>
-            <span className="hidden group-open:inline">Hide ingredient ratios</span>
+            <span className="group-open/ratios:hidden">Show ingredient ratios</span>
+            <span className="hidden group-open/ratios:inline">Hide ingredient ratios</span>
           </summary>
 
           {plots.length > 0 ? (
